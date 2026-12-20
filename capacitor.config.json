@@ -1,0 +1,11 @@
+{
+  "appId": "com.studyportal.english2ndpaper",
+  "appName": "shaonzx",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

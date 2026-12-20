@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Download shaonzx (.zip)</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #64748b;
+      --accent: #0099FF;
+      --accent-hover: #0080d6;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --ok: #16a34a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --card: #1b1e24;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38BDF8;
+        --accent-hover: #0ea5e9;
+        --border: #262a34;
+        --code-bg: #111318;
+        --ok: #4ade80;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    p {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn:active, .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .status {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+    .status.ok { color: var(--ok); }
+    .divider {
+      margin: 22px 0 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>shaonzx — Project ZIP</h1>
+    <p>Tap below to download the latest <strong>shaonzx</strong> archive cleanly through your browser session.</p>
+
+    <button id="dlBtn" class="btn" type="button">Download shaonzx (.zip)</button>
+    <div id="status" class="status">Ready to download.</div>
+    <p style="margin-top:8px;margin-bottom:0;font-size:0.82rem;">
+      Having trouble on iOS or mobile browser? <a href="/shaonzx.zip" download="shaonzx.zip" style="color:var(--accent);font-weight:600;">Tap direct ZIP link</a>
+    </p>
+
+    <div class="divider">
+      <div class="label">Update your GitHub repo in Codespaces:</div>
+      <pre id="cmdText">unzip -o shaonzx.zip &amp;&amp; rm -f *.zip &amp;&amp; git add -A &amp;&amp; git commit -m "Update shaonzx" &amp;&amp; git push</pre>
+      <button id="copyBtn" class="copy-btn" type="button">Copy command</button>
+    </div>
+  </main>
+
+  <script>
+    const dlBtn = document.getElementById('dlBtn');
+    const statusEl = document.getElementById('status');
+    const copyBtn = document.getElementById('copyBtn');
+    const cmdText = document.getElementById('cmdText').textContent;
+    let cachedUrl = null;
+
+    function triggerSave(url) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shaonzx.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function downloadZip(isAuto) {
+      if (cachedUrl) {
+        triggerSave(cachedUrl);
+        statusEl.textContent = 'Download started (shaonzx.zip).';
+        statusEl.className = 'status ok';
+        return;
+      }
+
+      dlBtn.disabled = true;
+      dlBtn.textContent = 'Preparing ZIP...';
+      statusEl.textContent = 'Fetching valid ZIP archive...';
+      statusEl.className = 'status';
+
+      try {
+        const res = await fetch('/shaonzx.zip?t=' + Date.now(), {
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const buf = await res.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length < 1000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+          throw new Error('Invalid ZIP header');
+        }
+
+        const blob = new Blob([buf], { type: 'application/zip' });
+        cachedUrl = URL.createObjectURL(blob);
+        const mb = (bytes.length / (1024 * 1024)).toFixed(2);
+        dlBtn.disabled = false;
+        dlBtn.textContent = 'Download shaonzx (.zip · ' + mb + ' MB)';
+
+        triggerSave(cachedUrl);
+        statusEl.textContent = isAuto
+          ? 'Download started automatically. If not, tap the button above.'
+          : 'Download started (shaonzx.zip).';
+        statusEl.className = 'status ok';
+      } catch (err) {
+        dlBtn.disabled = false;
+        dlBtn.textContent = 'Retry Download (.zip)';
+        statusEl.textContent = 'Could not fetch ZIP (' + (err && err.message ? err.message : 'error') + '). Tap Retry above.';
+        statusEl.className = 'status';
+      }
+    }
+
+    dlBtn.addEventListener('click', () => downloadZip(false));
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(cmdText);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy command'; }, 2000);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('cmdText'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copyBtn.textContent = 'Selected — press Copy';
+      }
+    });
+
+    window.addEventListener('load', () => {
+      downloadZip(true);
+    });
+  </script>
+</body>
+</html>

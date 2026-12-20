@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preposition Quiz Portal</title>
+<style>
+  :root, :root.light { --bg:#f5f6fa; --card:#fff; --text:#1d2433; --muted:#6b7385; --accent:#0099FF; --ok:#1e9e5a; --bad:#d64545; --picked:#0099FF; --imp3:#d97706; --imp2:#0099FF; --imp1:#64748b; --line:rgba(100,116,139,.18); }
+  :root.dark { --bg:#111318; --card:#1b1e24; --text:#e8ebf3; --muted:#9aa3b8; --accent:#38BDF8; --ok:#3cc97f; --bad:#ff6b6b; --picked:#38BDF8; --imp3:#fbbf24; --imp2:#38BDF8; --imp1:#94a3b8; --line:rgba(148,163,184,.2); }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) { --bg:#111318; --card:#1b1e24; --text:#e8ebf3; --muted:#9aa3b8; --accent:#38BDF8; --ok:#3cc97f; --bad:#ff6b6b; --picked:#38BDF8; --imp3:#fbbf24; --imp2:#38BDF8; --imp1:#94a3b8; --line:rgba(148,163,184,.2); }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); min-height:100vh; min-height:100dvh; display:flex; justify-content:center; padding:10px; }
+  .app { width:100%; max-width:960px; }
+  .card { background:var(--card); border-radius:16px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  h1 { font-size:1.3rem; margin:0 0 6px; }
+  .muted { color:var(--muted); font-size:.9rem; line-height:1.45; }
+  p.muted { margin:0; }
+  .stats { display:flex; gap:8px; margin:14px 0; }
+  .stat { flex:1; background:var(--bg); border-radius:10px; padding:10px; text-align:center; color:var(--muted); font-size:.82rem; }
+  .stat b { display:block; font-size:1.2rem; color:var(--text); }
+  .progress { height:8px; background:var(--bg); border-radius:99px; overflow:hidden; margin:12px 0; }
+  .progress > div { height:100%; background:var(--accent); width:0; transition:width .2s; }
+  .qtop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+  .qnum { font-size:.84rem; color:var(--muted); font-weight:600; }
+  .qflags { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .flag { display:inline-block; padding:3px 8px; border-radius:6px; font-size:.76rem; font-weight:700; border:1px solid var(--line); background:var(--bg); }
+  .flag.imp3 { color:var(--imp3); border-color:rgba(217,119,6,.35); }
+  .flag.imp2 { color:var(--imp2); border-color:rgba(0,153,255,.35); }
+  .flag.imp1 { color:var(--imp1); }
+  .flag.rep { color:var(--ok); border-color:rgba(30,158,90,.35); }
+  .hard-btn { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:6px; font-size:.76rem; font-weight:700; border:1px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer; min-height:28px; transition:all .15s; }
+  .hard-btn:hover { border-color:var(--imp3); color:var(--imp3); }
+  .hard-btn.active { border-color:var(--imp3); background:rgba(217,119,6,.15); color:var(--imp3); }
+  .btn.hard-ready { border:1px solid rgba(217,119,6,.4); background:rgba(217,119,6,.1); color:var(--imp3); }
+  .exams-line { margin-top:8px; padding:7px 10px; border-radius:8px; background:var(--bg); font-size:.8rem; color:var(--muted); line-height:1.4; }
+  .exams-line b { color:var(--text); }
+  .qtext { font-size:1.12rem; line-height:1.5; margin:12px 0 14px; font-weight:600; }
+  .opt { display:block; width:100%; text-align:left; padding:12px 14px; margin:8px 0; border:2px solid transparent; border-radius:10px; background:var(--bg); color:var(--text); font-size:1rem; cursor:pointer; }
+  .opt:hover { border-color:var(--accent); }
+  .opt.correct { border-color:var(--ok); background:rgba(30,158,90,.15); }
+  .opt.wrong { border-color:var(--bad); background:rgba(214,69,69,.15); }
+  .opt.picked { border-color:var(--picked); background:rgba(0,153,255,.12); }
+  .opt:disabled { cursor:default; }
+  .row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .btn { flex:1; padding:12px; border:none; border-radius:10px; background:var(--accent); color:#fff; font-size:.96rem; font-weight:600; cursor:pointer; min-width:120px; min-height:44px; }
+  .btn.secondary { background:var(--bg); color:var(--text); }
+  .btn.danger { background:var(--bad); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .feedback { margin-top:12px; font-size:.94rem; min-height:1.2em; }
+  .score { font-size:2.4rem; font-weight:700; text-align:center; margin:10px 0; }
+  .review { margin-top:14px; padding:12px 0; border-top:1px solid var(--bg); font-size:.92rem; line-height:1.5; }
+  .hidden { display:none; }
+  label { display:flex; gap:8px; align-items:center; margin-top:12px; font-size:.95rem; }
+  input[type=number] { width:90px; padding:8px; border-radius:8px; border:1px solid var(--muted); background:var(--bg); color:var(--text); font-size:1rem; min-height:44px; }
+  .section { margin-top:16px; }
+  .hist { font-size:.9rem; color:var(--muted); margin-top:6px; line-height:1.6; }
+  .modal-wrap { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; }
+  .modal { background:var(--card); border-radius:16px; padding:26px 22px; max-width:380px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  .modal .mtext { font-size:1.1rem; line-height:1.6; margin:12px 0 20px; color:var(--text); }
+  .modal .btn { width:100%; }
+  .modal-wrap.hidden { display:none; }
+  .edge-back { position:fixed; top:50%; width:38px; height:56px; border-radius:12px; background:var(--card); color:var(--text); border:1px solid rgba(100,116,139,.25); box-shadow:0 6px 20px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; pointer-events:none; opacity:0; z-index:95; transition:background-color .12s, color .12s; }
+  .edge-back.ready { background:var(--accent); color:#fff; border-color:transparent; }
+</style>
+<script>
+(function(){
+  function applyTheme(explicitDark){
+    try {
+      if (typeof explicitDark === "boolean") {
+        document.documentElement.classList.toggle("dark", explicitDark);
+        document.documentElement.classList.toggle("light", !explicitDark);
+        return;
+      }
+      var m = new URLSearchParams(location.search).get("theme") || localStorage.getItem("eng2nd_theme_mode") || "system";
+      var d = m === "dark" || (m === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", d);
+      document.documentElement.classList.toggle("light", !d);
+    } catch(e) {}
+  }
+  applyTheme();
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ applyTheme(); });
+  }
+  window.addEventListener("storage", function(e){ if (e.key === "eng2nd_theme_mode") applyTheme(); });
+  window.addEventListener("message", function(e){
+    if (e.origin === window.location.origin && e.data && e.data.type === "QUIZ_THEME") {
+      applyTheme(!!e.data.isDark);
+    }
+  });
+})();
+</script>
+</head>
+<body>
+<div class="app">
+
+  <div id="home" class="card">
+    <h1>Preposition Quiz</h1>
+    <p class="muted">Source: Eminent 7 in 1 — 130 Preposition MCQs marked with exam sources, most repeated collocations, and importance (1–3).</p>
+    <div class="stats">
+      <div class="stat"><b id="sAnswered">0</b>answered</div>
+      <div class="stat"><b id="sLeft">0</b>left</div>
+      <div class="stat"><b id="sAcc">0%</b>accuracy</div>
+    </div>
+
+    <div class="section">
+      <button class="btn danger" id="resetBtn" style="width:100%">Reset everything</button>
+    </div>
+
+    <div class="section">
+      <button class="btn" id="contBtn" style="width:100%">Continue</button>
+      <p class="muted" id="contNote" style="margin-top:8px"></p>
+    </div>
+
+    <div class="section">
+      <div class="muted">Today's batch: next unanswered questions in order</div>
+      <div class="row" style="align-items:center">
+        <input type="number" id="batchN" min="1" value="30">
+        <button class="btn" id="batchBtn">Start today's batch</button>
+      </div>
+    </div>
+
+    <div class="section row">
+      <button class="btn secondary" id="allBtn">Do all remaining</button>
+      <button class="btn secondary" id="wrongBtn">Practice wrong</button>
+    </div>
+
+    <div class="section row">
+      <button class="btn secondary" id="imp3Btn">Importance 3</button>
+      <button class="btn secondary" id="repBtn">Most Repeated</button>
+    </div>
+
+    <div class="section row">
+      <button class="btn secondary" id="hardBtn">Practice hard (0)</button>
+    </div>
+
+    <label><input type="checkbox" id="shuffleOpt"> Shuffle answer options</label>
+    <label><input type="checkbox" id="shuffleQ"> Shuffle question order</label>
+
+    <div class="section">
+      <div class="muted">Recent sessions</div>
+      <div id="hist" class="hist">None yet</div>
+    </div>
+  </div>
+
+  <div id="quiz" class="card hidden">
+    <div class="qtop">
+      <div class="qnum" id="qnum"></div>
+      <div class="qflags" id="qflags"></div>
+    </div>
+    <div class="exams-line" id="qexams"></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="row">
+      <button class="btn secondary" id="quitBtn">Save &amp; exit</button>
+      <button class="btn secondary" id="finishNowBtn" disabled>Show answers</button>
+      <button class="btn" id="nextBtn" disabled>Next</button>
+    </div>
+  </div>
+
+  <div id="result" class="card hidden">
+    <h1>Batch finished</h1>
+    <div class="score" id="scoreText"></div>
+    <div class="muted" id="scoreSub" style="text-align:center"></div>
+    <p id="scoreMsg" style="text-align:center;font-size:1.05rem;color:var(--accent);margin:12px 0;font-weight:600"></p>
+    <div id="reviewList"></div>
+    <div class="row">
+      <button class="btn" id="homeBtn">Back to home</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal" class="modal-wrap hidden">
+  <div class="modal">
+    <div class="muted" id="mScore"></div>
+    <div class="mtext" id="mText"></div>
+    <button class="btn" id="mClose">Close</button>
+  </div>
+</div>
+<div id="edgeBack" class="edge-back" aria-hidden="true">‹</div>
+<script>
+// Format: [question, options[], correctIndex, exams[], repeatCount, importance(1|2|3), explanation]
+const QUESTIONS = [
+  ["The politician is admired ___ his creativity and honesty.",["with both","is both","by both","for both"],3,["Eminent 7 in 1 (Bank & Job)"],2,3,"Appropriate preposition: 'admired for' indicates the reason or quality praised."],
+  ["Identify the correct sentence.",["She was accused for stealing.","She was accused to steal.","She was accused of stealing.","She was accused with stealing."],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed preposition: 'accused of' means formally charged with an offence or crime."],
+  ["The speaker is admired ___ his eloquence and clarity.",["for both","both with","both in","both by"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Appropriate preposition: 'admired for' is used for the qualities someone is praised for."],
+  ["There is a strong friendship ___ Taskia and Naziha.",["within","between","with","in"],1,["Eminent 7 in 1"],2,3,"Use 'between' when referring specifically to two people or two distinct items."],
+  ["He takes pride ___ his meticulous attention to detail, even when no one notices.",["at","for","in","with"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed collocation: 'take pride in' means to feel proud of something."],
+  ["She is skilled ___ negotiating complex contracts.",["at","for","on","with"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Use 'skilled at' before a gerund or specific activity/task."],
+  ["Identify the correct sentence.",["They considered him as suitable for the job.","They considered him to be suitable with the job.","They considered him suitable for the job.","They considered him suitable in the job."],2,["Eminent 7 in 1"],1,1,"Correct structure without redundant 'as/to be': 'consider someone suitable for something'."],
+  ["As far as I'm concerned, all he's good ___ is making up the most improbable excuses anyone has ever heard.",["with","on","in","at"],3,["Eminent 7 in 1 (Bank & Job)"],2,3,"Fixed collocation: 'good at' expresses skill or proficiency in an activity."],
+  ["He has been working here ___ last June.",["for","since","from","in"],1,["Eminent 7 in 1 (Bank & Job)"],3,3,"Use 'since' for a definite starting point in time (since last June)."],
+  ["Technology has developed ___ great speed.",["on","at","in","by"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Fixed collocation: 'at great speed' / 'at a speed of'."],
+  ["The apple was ripe ___ the core.",["in","to","from","at"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Idiomatic phrase: 'ripe to the core' means completely ripe all the way through."],
+  ["A lucrative career is not very easy to come ___.",["up","out","in","by"],3,["Eminent 7 in 1 (Bank & Job)"],1,3,"Phrasal verb: 'come by' means to obtain, acquire, or find something."],
+  ["A gentleman should be true ___ his words.",["from","to","in","on"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'true to one's words' means faithful to promises made."],
+  ["I can give you no assurance ___ help.",["for","of","about","to"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Noun collocation: 'assurance of' (assurance of help/support)."],
+  ["Please inform my family ___ my illness.",["of","about","into","on"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'inform someone of something' (news or fact)."],
+  ["He succeeded by dint ___ his hard labour.",["of","by","for","because"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed prepositional phrase: 'by dint of' means by means of or through effort."],
+  ["We were at a disadvantage — that we did not have a very good knowledge of the language the others were using.",["by","in","with","for"],1,["BB, AD, 2018","Eminent 7 in 1"],2,3,"Fixed phrase: 'at a disadvantage in (that)...' (also asked in BB, AD, 2018)."],
+  ["Foyot's is a restaurant ___ where the French Senators eat.",["to","at","in","by"],1,["Eminent 7 in 1"],1,2,"Use 'at' before a specific restaurant or venue when referring to an activity happening there."],
+  ["Universities should never be made ___ mechanical organizations.",["into","of","from","by"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Use 'made into' when something is transformed or converted into another form."],
+  ["We were at a disadvantage — that we did not have a very good knowledge of the language the others were using. (BB, AD, 2018)",["by","in","with","for"],1,["BB, AD, 2018","Eminent 7 in 1"],2,3,"Fixed phrase: 'at a disadvantage in...' (BB, AD, 2018)."],
+  ["Use appropriate prepositions: Finding himself short ___ money, he wrote ___ his uncle ___ help.",["in, to, to","with, to, for","of, to, for","to, to, about"],2,["Eminent 7 in 1"],1,2,"'short of money' (lacking), 'write to someone' (recipient), 'for help' (purpose)."],
+  ["She walks ___ beauty.",["for","to","in","at"],2,["Eminent 7 in 1 (Bank & Job)"],1,2,"Poetic/fixed expression (Byron): 'walk in beauty'."],
+  ["I bumped ___ one of my old friends in the New Market yesterday.",["with","in","on","into"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Phrasal verb: 'bump into' means to meet someone unexpectedly by chance."],
+  ["She was reluctant to comment ___ the ethical implications of the study.",["about","on","over","to"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'comment on' means to express an opinion about something."],
+  ["The doctor was worried ___ the patient.",["with","at","about","to"],2,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'worried about' expresses concern or anxiety."],
+  ["After a while they have arrived their destination. The underlined word is a/an —",["preposition","adverb","noun","conjunction"],0,["Eminent 7 in 1"],1,1,"Contextual grammar question testing identification of the preposition."],
+  ["Soldiers were deployed ___ the border of the country.",["on","to","along","by"],1,["Eminent 7 in 1"],1,2,"Use 'deployed to' when troops or personnel are sent/positioned to a location."],
+  ["I am accustomed ___ such a life.",["to","with","at","in"],0,["Eminent 7 in 1 (Bank & Job)"],4,3,"Fixed preposition: 'accustomed to' means used to or familiar with."],
+  ["The Ambassador walked slowly ___ the room ___ the queen.",["in, to","down, before","up, towards","along, behind"],2,["Eminent 7 in 1"],1,1,"Directional prepositions: 'walked up the room towards the queen'."],
+  ["I don't care ___ your opinion.",["for","of","about","at"],2,["Eminent 7 in 1 (Bank & Job)"],1,2,"Phrasal verb: 'care about' means to feel concern or interest in something."],
+  ["They do not have enough capital to set themselves ___, ___ trade.",["up, in","on, in","with, in","in, with"],0,["Eminent 7 in 1"],1,2,"Phrasal verb: 'set up in trade' means to establish oneself in business."],
+  ["Taj Mahal, a world-famous monument, is situated ___ the bank ___ Jamuna river.",["on, of","to, of","of, at","of, to"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Use 'on the bank of' for location beside a river, and 'of' for possession."],
+  ["I have classes ___ 9:30 am ___ Saturday and Thursday ___ the university.",["on at, in","at, on, in","at, in, in","in, on, at"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Time/place rule: 'at' for clock time (9:30 am), 'on' for days (Saturday), 'in' for institutions."],
+  ["I prefer coffee ___ tea in the mornings.",["to","with","than","over"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Fixed comparison rule: 'prefer A to B' (never 'than')."],
+  ["The company has invested heavily ___ technology.",["at","in","to","with"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'invest in' means to put money or effort into something."],
+  ["Are you familiar ___ the new software update?",["about","in","to","with"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'familiar with' means well-acquainted with something."],
+  ["We should never cut ___ relationship with our friends.",["down","of","up","off"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Phrasal verb: 'cut off' means to sever or discontinue a relationship."],
+  ["In the morning, I prefer coffee ___ tea.",["than","for","to","from"],2,["Eminent 7 in 1 (Bank & Job)"],2,3,"Fixed comparison rule: 'prefer A to B' (prefer coffee to tea)."],
+  ["She is quick ___ figures.",["for","about","of","at"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Fixed collocation: 'quick at' (or good at) figures/calculations."],
+  ["She availed herself ___ the opportunity.",["for","of","with","from"],1,["Eminent 7 in 1 (Bank & Job)"],2,3,"Reflexive verb + preposition: 'avail oneself of' means to take advantage of."],
+  ["Do not cry ___ spilt milk.",["on","over","about","for"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Fixed proverb: 'cry over spilt milk' means to regret past losses uselessly."],
+  ["We were surprised ___ his failure.",["in","out","at","for"],2,["Eminent 7 in 1 (Bank & Job)"],3,3,"Appropriate preposition: 'surprised at' an event, news, or unexpected result."],
+  ["You can count ___ him to get the job done.",["out","in","on","over"],2,["Eminent 7 in 1 (Bank & Job)"],1,2,"Phrasal verb: 'count on' means to rely on or trust someone."],
+  ["I want to watch TV ___ late night.",["at, at","until, at","to, in","to, at"],1,["Eminent 7 in 1"],1,1,"Time collocation: 'until late at night'."],
+  ["We must adapt ourselves ___ all circumstances.",["with","in","by","to"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'adapt oneself to' means to adjust to new circumstances."],
+  ["I was astonished ___ the sad news.",["at","to","with","over"],0,["Eminent 7 in 1 (Bank & Job)"],3,3,"Appropriate preposition: 'astonished at' news or an unexpected event."],
+  ["The ministers arrived ___ a decision last night.",["over","in","at","on"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed collocation: 'arrive at a decision / conclusion'."],
+  ["The bank will compensate the customer ___ his loss.",["at","for","to","of"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'compensate someone for a loss'."],
+  ["Dogs have antipathy ___ cats.",["with","to","for","at"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'antipathy to' means strong dislike or hostility toward."],
+  ["She availed herself ___ the opportunity.",["of","from","with","for"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Reflexive verb + preposition: 'avail oneself of' (take advantage of an opportunity)."],
+  ["Our family consists ___ five members.",["on","with","to","of"],3,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed rule: 'consist of' means to be composed or made up of."],
+  ["They climbed the mountain ___ it was windy.",["because","so","although","nor"],2,["Eminent 7 in 1"],1,1,"Concessive conjunction connecting contrasting clauses ('although it was windy')."],
+  ["He is walking ___ a corner store.",["into","in","for","over"],1,["Eminent 7 in 1"],1,1,"Contextual usage: 'walking in a corner store'."],
+  ["___ is it difficult to dispose ___ waste?",["Where, to, for","When, for, such","Why, with, in","Why, to, of"],3,["Eminent 7 in 1"],1,2,"Fixed phrase: 'dispose of' means to get rid of or deal with."],
+  ["___ the northern frontier of India is the Himalayan range.",["Aside","Along","Beside","Between"],1,["Eminent 7 in 1"],1,1,"Spatial preposition: 'along the northern frontier' indicates along a border/line."],
+  ["I will meet you ___ 5 PM.",["at","on","in","by"],0,["Eminent 7 in 1"],1,1,"Exact clock time takes 'at' (at 5 PM)."],
+  ["He has been living here ___ 2015.",["since","from","for","by"],0,["Eminent 7 in 1 (Bank & Job)"],3,3,"Definite starting year takes 'since' with present perfect continuous (since 2015)."],
+  ["Books are a great source ___ happiness.",["of","for","on","with"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Noun collocation: 'source of' (a source of happiness)."],
+  ["What is the cause ___ the problem?",["of","on","about","in"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Noun collocation: 'cause of' (cause of the problem; vs 'reason for')."],
+  ["Both parties must adhere ___ the terms of the contract.",["in","by","on","to"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'adhere to' means to stick firmly to rules or terms."],
+  ["The more she learnt ___ the American civil war, the more fascinated with it she became.",["of","in","at","with"],0,["Eminent 7 in 1"],1,2,"Verb collocation: 'learn of' means to become aware of or hear about."],
+  ["Wordsworth introduced the readers ___ a new kind of poetry.",["for","about","in","to"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Verb collocation: 'introduce someone to something'."],
+  ["Kavita is accustomed ___ doing work under any type of circumstances.",["for","of","with","to"],3,["Southeast Bank","Eminent 7 in 1"],4,3,"Fixed preposition: 'accustomed to + V-ing' (asked in Southeast Bank)."],
+  ["Kavita is accustomed ___ doing work under any type of circumstances. (Southeast Bank)",["for","of","with","to"],3,["Southeast Bank","Eminent 7 in 1"],4,3,"Fixed preposition: 'accustomed to + V-ing' (Southeast Bank)."],
+  ["Industry is the key ___ success.",["for","on","of","into","to"],4,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed metaphor: 'key to success' (always 'to', never 'of')."],
+  ["Jack is inferior ___ Hari in intelligence.",["than","to","of","against"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Latin comparative adjective: 'inferior to' (also superior, senior, junior take 'to')."],
+  ["The world leaders are not indifferent ___ the spreading of Corona virus.",["of","to","with","for"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'indifferent to' means unconcerned or apathetic toward."],
+  ["The Ambassador called ___ President yesterday.",["on","of","in","at"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Phrasal verb: 'call on' means to pay a formal visit to someone."],
+  ["He refused to attend the meeting ___ his illness.",["on part of","on point of","on the ground of","with a view to"],2,["Eminent 7 in 1"],1,2,"Fixed prepositional phrase: 'on the ground of' means because of."],
+  ["The ring is made ___ gold.",["by","with","of","from"],2,["Eminent 7 in 1 (Bank & Job)"],2,3,"Material rule: 'made of' when original material remains visible (gold)."],
+  ["Shakib Al-Hasan delivered a six ___ the boundary.",["upon","on","at","over"],3,["Eminent 7 in 1"],1,2,"Movement above/across a boundary takes 'over'."],
+  ["Bangabandhu was born ___ the village of Tungipara.",["in","of","on","at"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Specific birthplace/village phrase structure: 'born in the village of Tungipara'."],
+  ["Many studies have shown less heart disease ___ groups ___ low blood cholesterol.",["between, of","among, with","in, of","within, at"],0,["Eminent 7 in 1"],2,3,"'between' for comparison across two defined groups; 'of' for attribute."],
+  ["I am not good ___ translation.",["about","of","in","at"],3,["Eminent 7 in 1 (Bank & Job)"],2,3,"Fixed collocation: 'good at' expresses skill in a subject or task."],
+  ["Mr. Joynal was absolved ___ the criminal case.",["with","of","with","off"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'absolved of' (or from) blame, guilt, or a criminal case."],
+  ["The mysterious package was hidden ___ the floorboards.",["below","between","onto","without"],0,["Eminent 7 in 1"],1,1,"Spatial position underneath a surface takes 'below'."],
+  ["The artist painted a beautiful scene ___ a canvas.",["among","upon","against","beside"],1,["Eminent 7 in 1"],1,1,"Surface placement in formal/artistic phrasing ('painted upon a canvas')."],
+  ["He is skilled ___ both science and art.",["with","in","at","under"],0,["Eminent 7 in 1"],1,1,"Contextual usage: 'skilled with' tools/domains in this question bank."],
+  ["She insisted ___ going to the concert despite the rain.",["on","about","for","by"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'insist on + V-ing' means to demand firmly."],
+  ["The detective was able to solve the case ___ careful observation.",["though","along","towards","during"],0,["Eminent 7 in 1"],1,1,"Concessive connector tested in sentence completion."],
+  ["The retired professor decided ___ put ___ a job as an advisor of the Central ___ Bank.",["to, up, for","to, in, to","to, in, for","to, up, with"],2,["Eminent 7 in 1"],1,1,"Collocation: 'decided to put in for a job' (apply for a post)."],
+  ["Several rivers in our country are going ___ the pangs of death.",["in","by","after","through"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Phrasal verb: 'go through' means to experience or suffer hardship."],
+  ["Flowers have existed in the earth ___ prehistoric time.",["in","of","since","for"],2,["Eminent 7 in 1 (Bank & Job)"],3,3,"Point in distant past takes 'since' (since prehistoric time)."],
+  ["A good teacher never hankers ___ money.",["at","on","in","after"],3,["Eminent 7 in 1 (Bank & Job)"],1,3,"Phrasal verb: 'hanker after' means to crave or long for (especially money/fame)."],
+  ["For corrupt people, a nation will surely sink ___ oblivion.",["down","of","into","in"],2,["Eminent 7 in 1 (Bank & Job)"],1,2,"Directional change of state: 'sink into oblivion'."],
+  ["We have ___ us including people, houses, water, air etc. is called environment.",["in","with","around","of"],2,["Eminent 7 in 1"],1,1,"Spatial preposition: 'around us' refers to our surrounding environment."],
+  ["He had to repent ___ what he has done.",["at","of","over","for"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'repent of' means to feel remorse for past actions."],
+  ["Tomal behaves strangely at times and therefore nobody gets ___ him.",["about","thought","along","up"],2,["Eminent 7 in 1 (Bank & Job)"],1,2,"Phrasal verb: 'get along (with)' means to have a friendly relationship."],
+  ["Choose the appropriate preposition to complete the sentence: \"The baby clings ___ his mother's cloak.\"",["to","with","at","from"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Appropriate preposition: 'cling to' means to hold on tightly to someone/something."],
+  ["You cannot get this book ___ such a price.",["for","at","with","on"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Price/rate preposition: 'at such a price' / 'at a high price'."],
+  ["Do not quarrel over the money. Share it ___ the five of you.",["among","between","equally","by"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Distribution among more than two people takes 'among' (five of you)."],
+  ["We pondered deeply ___ the best course of action to be taken.",["about","over","upon","as to"],1,["Eminent 7 in 1 (Bank & Job)"],1,2,"Verb collocation: 'ponder over' means to think deeply about something."],
+  ["The man who connives ___ the faults of his children is their worst enemy.",["with","at","of","on"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'connive at' means to overlook or pretend not to notice faults."],
+  ["The passengers were very happy ___ the friendly and warm treatment given to them.",["by","about","from","to"],1,["Eminent 7 in 1"],1,2,"Adjective collocation: 'happy about' a situation or treatment."],
+  ["Although ballet and modern dance are both concerned ___ the movement in space, training for ballet is more rigorous than for modern dance.",["with","to","in","of"],2,["Eminent 7 in 1"],1,2,"Contextual collocation: 'concerned in' meaning involved in or connected with."],
+  ["Unfortunately we had to cancel it owing ___ the bad weather.",["in","for","of","to"],3,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed phrase: 'owing to' means because of / due to."],
+  ["She was accustomed ___ plain living.",["to","of","in","by"],0,["Eminent 7 in 1 (Bank & Job)"],4,3,"Fixed preposition: 'accustomed to' (accustomed to plain living)."],
+  ["We must not approve ___ such a conduct.",["for","to","of","with"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'approve of' means to consider acceptable or good."],
+  ["Which of the following sentences is correct?",["He agreed at my proposal.","He agreed for my proposal.","He agreed to my proposal.","He agreed with my proposal."],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Rule: 'agree to a proposal/plan' (vs 'agree with a person', 'agree on a point')."],
+  ["He was absorbed ___ his book that he didn't notice the time passing.",["with","to","in","by"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'absorbed in' means deeply engrossed in an activity."],
+  ["They traveled ___ the mountains to reach the remote village.",["across","over","through","around"],1,["Eminent 7 in 1"],1,1,"Movement across a high barrier takes 'over' (traveled over the mountains)."],
+  ["The ship is bound ___ Sri Lanka.",["for","of","to","by"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Fixed preposition: 'bound for' a destination (the ship is bound for Sri Lanka)."],
+  ["You are to conform ___ the rules of the organization.",["of","to","on","with"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'conform to' means to obey or follow rules/standards."],
+  ["Passengers are not allowed to use cell phones ___ airplanes.",["with","at","of","on"],3,["Eminent 7 in 1"],1,1,"Transport surface/vehicle rule: 'on airplanes / on a bus / on a train'."],
+  ["He has been very indulgent ___ his children.",["to","of","by","in"],0,["Eminent 7 in 1"],1,2,"Appropriate preposition: 'indulgent to' means overly lenient toward someone."],
+  ["Now it is ten o'clock ___ my watch.",["form","by","at","off"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Watch/clock idiom: always 'by my watch' (never 'in' or 'on')."],
+  ["Credit Tk. 5000 ___ my account.",["in","with","to","against"],2,["Eminent 7 in 1 (Bank & Job)"],2,3,"Banking collocation: 'credit money to an account' (vs 'credit account with money')."],
+  ["The room is filled ___ smoke.",["by","on","to","with"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Passive/adjective collocation: 'filled with' (smoke/water/joy)."],
+  ["He walked ___ the bank of the river.",["along","over","below","on"],0,["Eminent 7 in 1 (Bank & Job)"],2,3,"Movement parallel to a line/edge takes 'along' (walked along the bank)."],
+  ["Zakia parted ___ her parents in tears.",["by","of","from","with"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Rule: 'part from' a person (parents/friend); 'part with' a thing/money."],
+  ["Keep clear ___ wicked boys.",["of","from","out","with"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Idiomatic phrase: 'keep clear of' means to stay away from / avoid."],
+  ["Rahim's speech pointed ___ some of our defects.",["to","towards","on","at"],1,["Eminent 7 in 1"],1,2,"Directional phrase: 'pointed towards' means directed attention toward."],
+  ["Karim's story is devoid ___ truth.",["from","to","of","through"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'devoid of' means completely lacking something."],
+  ["There is no hindrance ___ his going there.",["over","to","at","on"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Noun collocation: 'hindrance to' (an obstacle to progress/going)."],
+  ["I have distaste ___ publicity.",["for","about","against","at"],0,["Eminent 7 in 1 (Bank & Job)"],1,2,"Noun collocation: 'distaste for' means dislike of or aversion to."],
+  ["He should be ashamed ___ his misconduct.",["of","to","at","for"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'ashamed of' means feeling guilt or embarrassment about."],
+  ["I have a passion ___ art and music.",["about","of","in","for"],3,["Eminent 7 in 1 (Bank & Job)"],1,2,"Noun collocation: 'passion for' means strong enthusiasm or love for."],
+  ["He is definitely blind ___ his faults.",["of","to","with","in"],1,["Eminent 7 in 1 (Bank & Job)"],1,3,"Rule: 'blind to' faults/reality (ignores); 'blind of/in' an eye (physical blindness)."],
+  ["A private secretary cannot have authority ___ his boss.",["on","for","over","in"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Rule: 'authority over' a person; 'authority on' a subject."],
+  ["I have credited Tk 5000 ___ your account.",["in","with","against","to"],3,["Eminent 7 in 1 (Bank & Job)"],2,3,"Banking collocation: 'credit Tk 5000 to your account'."],
+  ["He was charged ___ treason.",["with","of","off","for"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'charged with' an offence or crime (treason)."],
+  ["He persisted ___ misunderstanding me.",["at","on","in","about"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'persist in + V-ing' (vs 'insist on')."],
+  ["His conduct is bad, and his honesty is not ___ suspicion.",["above","beyond","under","in"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Idiomatic phrase: 'above suspicion' means too honest to be suspected."],
+  ["Fate smiles ___ those who untiringly grapple with stark realities of life.",["with","over","on","round"],2,["Eminent 7 in 1 (Bank & Job)"],1,3,"Idiomatic phrase: 'smile on/upon' means to favor or bring good fortune."],
+  ["'Among' is a preposition used when ___ persons are involved.",["one","two","three or more","none of these"],2,["Eminent 7 in 1 (Bank & Job)"],2,3,"Grammar rule: 'between' for two; 'among' for three or more persons/things."],
+  ["I was alarmed ___ the news of my brother's illness.",["in","at","of","on"],1,["Eminent 7 in 1 (Bank & Job)"],3,3,"Appropriate preposition: 'alarmed at' bad news or an event."],
+  ["A great writer adopts a style appropriate ___ his subject.",["to","by","with","over"],0,["Eminent 7 in 1 (Bank & Job)"],1,3,"Appropriate preposition: 'appropriate to' (or for) a subject/occasion."],
+  ["Which sentence uses the correct preposition?",["The pen is into the chair.","The pen is under the chair.","The pen is with chair.","The pen is below of the chair."],1,["Eminent 7 in 1"],1,1,"Basic spatial preposition: 'under the chair'."],
+  ["The principal made an inquiry ___ the case.",["at","in","of","into"],3,["Eminent 7 in 1 (Bank & Job)"],1,3,"Noun collocation: 'inquiry into' means formal investigation of a case."],
+  ["You must apologize ___ him ___ your rudeness.",["with, by","for, to","to, of","at, for","to, for"],4,["Eminent 7 in 1 (Bank & Job)"],1,3,"Double preposition rule: 'apologize to [person] for [mistake/rudeness]'."]
+];
+const MSGS = ["বাল পরছো,যাও পরো আবার😡", "এতোদিন এ কি বাল পরলা😒,যাও বই নিয়া বসো", "পড়ার সময় পড়া বাদ দিয়া গফ রে টাইম দিলে এডাই হইব😒 যা পরতে বয়", "হাগা মুতা বাদ দিয়া পরতে হইব🤧", "জিবনে কামলা খাটতে না চাইলে পরতে হবে আরো🤡", "উফফ বেবি চাকরি টা মনে হয় পেয়েই যাবে তুমি 🫦🫦", "আরেকটু পরলেই মেয়ের বাপসহ বিয়ে বসবে 🫣", "উমা পড়তে পড়তে কি গোয়ার চামড়া তুলে ফেলেছো?😆", "এভাবেই দিন রাত এক করে ভালো করতে হবে,তাহলেই তো সাদিয়া হবে তোমার🫦", "বিচিএস কেডার 🤑💰💸", "তুই সিউর বাটপারি করচস,নিজের জিবন এর সাথে এইসব বাটপারি বাদ দে ছালা 😡"];
+function msgFor(p){
+  if (p <= 10) return MSGS[0];
+  if (p <= 20) return MSGS[1];
+  if (p <= 30) return MSGS[2];
+  if (p <= 40) return MSGS[3];
+  if (p <= 50) return MSGS[4];
+  if (p <= 60) return MSGS[5];
+  if (p <= 70) return MSGS[6];
+  if (p <= 80) return MSGS[7];
+  if (p <= 90) return MSGS[8];
+  if (p <= 94) return MSGS[9];
+  return MSGS[10];
+}
+
+const KEY = 'prepQuiz_v2';
+let st = load();
+let locked = false;
+const $ = id => document.getElementById(id);
+
+function load(){
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY)) || {};
+    return { answers: d.answers || {}, hard: (d.hard && typeof d.hard === 'object') ? d.hard : {}, batch: d.batch || null, history: d.history || [], shuffle: !!d.shuffle, shuffleQ: !!d.shuffleQ };
+  } catch(e) { return { answers:{}, hard:{}, batch:null, history:[], shuffle:false, shuffleQ:false }; }
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
+
+function isCorrect(i){ return st.answers[i] !== undefined && st.answers[i] === QUESTIONS[i][2]; }
+function allIdx(){ return QUESTIONS.map((_,i)=>i); }
+function remaining(){ return allIdx().filter(i => st.answers[i] === undefined); }
+function wrongIdx(){ return allIdx().filter(i => st.answers[i] !== undefined && !isCorrect(i)); }
+function hardIdx(){ return allIdx().filter(i => !!(st.hard && st.hard[i])); }
+function imp3Idx(){ return allIdx().filter(i => QUESTIONS[i][5] === 3); }
+function repIdx(){ return allIdx().filter(i => QUESTIONS[i][4] >= 2); }
+function isHard(i){ return !!(st.hard && st.hard[i]); }
+function toggleHard(i){
+  if (!st.hard) st.hard = {};
+  if (st.hard[i]) delete st.hard[i];
+  else st.hard[i] = true;
+  save();
+}
+
+function showMsg(p, scoreLabel){
+  $("mScore").textContent = scoreLabel || (p + "% success");
+  $("mText").textContent = msgFor(p);
+  $("modal").classList.remove("hidden");
+}
+$("mClose").onclick = () => $("modal").classList.add("hidden");
+$("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.add("hidden"); };
+
+function show(id){ ["home","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+
+function home(){
+  show("home");
+  const answered = allIdx().filter(i => st.answers[i] !== undefined).length;
+  const correct = allIdx().filter(isCorrect).length;
+  $("sAnswered").textContent = answered;
+  $("sLeft").textContent = QUESTIONS.length - answered;
+  const pct = answered ? Math.round(correct/answered*100) : 0;
+  $("sAcc").textContent = pct + "%";
+
+  if (st.batch) {
+    $("contNote").textContent = `Unfinished batch: question ${st.batch.ids[st.batch.pos]+1}, ${st.batch.pos} of ${st.batch.ids.length} done.`;
+  } else {
+    const nxt = remaining()[0];
+    $("contNote").textContent = nxt === undefined ? "Everything is answered." : `Next unanswered: question ${nxt+1}.`;
+  }
+  $("contBtn").disabled = !st.batch && remaining().length === 0;
+  $("wrongBtn").textContent = `Practice wrong (${wrongIdx().length})`;
+  $("wrongBtn").disabled = wrongIdx().length === 0;
+  $("allBtn").textContent = `Do all remaining (${remaining().length})`;
+  $("allBtn").disabled = remaining().length === 0;
+  $("imp3Btn").textContent = `Importance 3 (${imp3Idx().length})`;
+  $("repBtn").textContent = `Most Repeated (${repIdx().length})`;
+  const hc = hardIdx().length;
+  $("hardBtn").textContent = `Practice hard (${hc})`;
+  $("hardBtn").disabled = hc === 0;
+  $("hardBtn").classList.toggle("hard-ready", hc > 0);
+  $("shuffleOpt").checked = st.shuffle;
+  $("shuffleQ").checked = st.shuffleQ;
+  const h = st.history.slice(-5).reverse();
+  $("hist").innerHTML = h.length ? h.map(x => `${x.date}: ${x.correct}/${x.total} correct`).join("<br>") : "None yet";
+}
+
+function startBatch(ids, label, instant){
+  if (!ids.length) return;
+  st.batch = { ids, pos: 0, results: [], label, instant: !!instant };
+  save();
+  runBatch();
+}
+
+function shuffleArr(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function impLabel(lvl){
+  if (lvl === 3) return "Importance 3 (★★★)";
+  if (lvl === 2) return "Importance 2 (★★☆)";
+  return "Importance 1 (★☆☆)";
+}
+
+function runBatch(){
+  const b = st.batch;
+  if (!b) return home();
+  if (b.label === "All remaining" && b.instant) { b.instant = false; save(); }
+  if (b.pos >= b.ids.length) return finish();
+  const i = b.ids[b.pos];
+  const [text, opts, , exams, rep, imp] = QUESTIONS[i];
+  locked = false;
+  $("qnum").textContent = `Question ${i+1} · batch ${b.pos+1} of ${b.ids.length}`;
+
+  const flags = $("qflags");
+  flags.innerHTML = "";
+  const fImp = document.createElement("span");
+  fImp.className = "flag imp" + imp;
+  fImp.textContent = impLabel(imp);
+  flags.appendChild(fImp);
+  if (rep >= 2) {
+    const fRep = document.createElement("span");
+    fRep.className = "flag rep";
+    fRep.textContent = `Most Repeated (${rep}×)`;
+    flags.appendChild(fRep);
+  }
+  const hBtn = document.createElement("button");
+  hBtn.type = "button";
+  const renderHardBtn = () => {
+    const marked = isHard(i);
+    hBtn.className = "hard-btn" + (marked ? " active" : "");
+    hBtn.textContent = marked ? "★ Marked Hard" : "☆ Mark Hard";
+    hBtn.setAttribute("aria-pressed", String(marked));
+  };
+  renderHardBtn();
+  hBtn.onclick = () => { toggleHard(i); renderHardBtn(); };
+  flags.appendChild(hBtn);
+
+  $("qexams").innerHTML = "<b>Exam:</b> " + (exams && exams.length ? exams.join(" · ") : "Curated");
+  $("bar").style.width = (b.pos/b.ids.length*100) + "%";
+  $("qtext").textContent = text;
+  $("feedback").textContent = "";
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = b.pos === b.ids.length-1 ? "Finish" : "Next";
+  const order = opts.map((_,k)=>k);
+  if (st.shuffle) shuffleArr(order);
+  const box = $("opts"); box.innerHTML = "";
+  order.forEach(orig => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.textContent = opts[orig];
+    btn.onclick = () => choose(i, orig, btn);
+    box.appendChild(btn);
+  });
+  $("finishNowBtn").disabled = !(b.results && b.results.length > 0);
+  show("quiz");
+}
+
+function choose(i, orig, btn){
+  const correct = QUESTIONS[i][2];
+  const opts = QUESTIONS[i][1];
+  if (st.batch.instant) {
+    if (locked) return;
+    locked = true;
+    [...$("opts").children].forEach(b => b.disabled = true);
+    st.answers[i] = orig;
+    st.batch.results.push({ i, orig, ok: orig === correct });
+    save();
+    [...$("opts").children].forEach(b => { if (b.textContent === opts[correct]) b.classList.add("correct"); });
+    if (orig !== correct) btn.classList.add("wrong");
+    $("feedback").textContent = orig === correct ? "Correct!" : "Wrong. Correct answer: " + opts[correct];
+  } else {
+    [...$("opts").children].forEach(b => b.classList.remove("picked"));
+    btn.classList.add("picked");
+    st.answers[i] = orig;
+    const r = st.batch.results.find(x => x.i === i);
+    if (r) { r.orig = orig; r.ok = orig === correct; }
+    else st.batch.results.push({ i, orig, ok: orig === correct });
+    save();
+    $("feedback").textContent = "Saved. You can change it until you press Next. Answers are shown at the end of this batch.";
+  }
+  $("nextBtn").disabled = false;
+  $("finishNowBtn").disabled = false;
+}
+
+$("nextBtn").onclick = () => { st.batch.pos++; save(); runBatch(); };
+$("quitBtn").onclick = () => { save(); home(); };
+$("finishNowBtn").onclick = () => { if (st.batch && st.batch.results && st.batch.results.length) finish(); };
+
+function finish(){
+  const b = st.batch;
+  if (!b) return home();
+  const total = b.results.length;
+  const correct = b.results.filter(r => r.ok).length;
+  if (total) st.history.push({ date: new Date().toLocaleDateString(), total, correct, label: b.label || "" });
+  st.batch = null;
+  save();
+  $("scoreText").textContent = `${correct} / ${total}`;
+  const bpct = total ? Math.round(correct/total*100) : 0;
+  $("scoreSub").textContent = total ? bpct + "% correct" : "Nothing answered";
+  $("scoreMsg").textContent = total ? msgFor(bpct) : "";
+  const rl = $("reviewList"); rl.innerHTML = "";
+  if (total) {
+    const h = document.createElement("p");
+    h.className = "muted";
+    h.style.fontWeight = "600";
+    h.style.marginBottom = "8px";
+    h.textContent = `Answers & Review (${total} questions):`;
+    rl.appendChild(h);
+    b.results.forEach(r => {
+      const [text, opts, ans, exams, rep, imp, expl] = QUESTIONS[r.i];
+      const d = document.createElement("div"); d.className = "review";
+      const t = document.createElement("div");
+      t.style.fontWeight = "600";
+      t.textContent = (r.i+1) + ". " + text;
+      d.appendChild(t);
+
+      const meta = document.createElement("div");
+      meta.style.marginTop = "4px";
+      meta.style.display = "flex";
+      meta.style.flexWrap = "wrap";
+      meta.style.alignItems = "center";
+      meta.style.justifyContent = "space-between";
+      meta.style.gap = "8px";
+      meta.className = "muted";
+      const metaText = document.createElement("span");
+      metaText.textContent = `${impLabel(imp)}${rep >= 2 ? ` · Most Repeated (${rep}×)` : ""} · Exam: ${exams.join(" · ")}`;
+      meta.appendChild(metaText);
+      const rHardBtn = document.createElement("button");
+      rHardBtn.type = "button";
+      const syncReviewHard = () => {
+        const marked = isHard(r.i);
+        rHardBtn.className = "hard-btn" + (marked ? " active" : "");
+        rHardBtn.textContent = marked ? "★ Marked Hard" : "☆ Mark Hard";
+        rHardBtn.setAttribute("aria-pressed", String(marked));
+      };
+      syncReviewHard();
+      rHardBtn.onclick = () => { toggleHard(r.i); syncReviewHard(); };
+      meta.appendChild(rHardBtn);
+      d.appendChild(meta);
+
+      const y = document.createElement("div");
+      y.style.marginTop = "4px";
+      y.style.color = r.ok ? "var(--ok)" : "var(--bad)";
+      y.textContent = "Your answer: " + (opts[r.orig] ?? "—") + (r.ok ? " ✓" : " ✗");
+      d.appendChild(y);
+      const c = document.createElement("div");
+      c.style.marginTop = "2px";
+      c.style.color = "var(--ok)";
+      c.textContent = "Correct answer: " + (opts[ans] ?? "—");
+      d.appendChild(c);
+      if (expl) {
+        const ex = document.createElement("div");
+        ex.style.marginTop = "4px";
+        ex.className = "muted";
+        ex.textContent = "Note: " + expl;
+        d.appendChild(ex);
+      }
+      rl.appendChild(d);
+    });
+  }
+  show("result");
+  try { window.scrollTo(0, 0); } catch(e) {}
+}
+
+$("batchBtn").onclick = () => {
+  const n = Math.max(1, parseInt($("batchN").value, 10) || 30);
+  startBatch(orderIds(remaining()).slice(0, n), `Batch ${n}`, false);
+};
+$("allBtn").onclick = () => startBatch(orderIds(remaining()), "All remaining", false);
+$("wrongBtn").onclick = () => startBatch(orderIds(wrongIdx()), "Wrong answers", false);
+$("imp3Btn").onclick = () => startBatch(orderIds(imp3Idx()), "Importance 3", false);
+$("repBtn").onclick = () => startBatch(orderIds(repIdx()), "Most Repeated", false);
+$("hardBtn").onclick = () => startBatch(orderIds(hardIdx()), "Hard questions", false);
+$("contBtn").onclick = () => {
+  if (st.batch) return runBatch();
+  const n = Math.max(1, parseInt($("batchN").value, 10) || 30);
+  startBatch(orderIds(remaining()).slice(0, n), `Batch ${n}`, false);
+};
+$("shuffleOpt").onchange = e => { st.shuffle = e.target.checked; save(); };
+$("shuffleQ").onchange = e => { st.shuffleQ = e.target.checked; save(); };
+function orderIds(ids){ return st.shuffleQ ? shuffleArr(ids.slice()) : ids; }
+let resetArmed = false;
+let resetTimer = null;
+$("resetBtn").onclick = () => {
+  const btn = $("resetBtn");
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = "Tap again to erase everything";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = "Reset everything"; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  st = { answers:{}, hard:{}, batch:null, history:[], shuffle: st.shuffle, shuffleQ: st.shuffleQ };
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  save();
+  btn.textContent = "Reset everything";
+  home();
+  $("contNote").textContent = "All progress erased. Starting fresh from question 1.";
+};
+$("homeBtn").onclick = () => home();
+
+home();
+if (allIdx().some(i => st.answers[i] !== undefined)) {
+  const a = allIdx().filter(i => st.answers[i] !== undefined).length;
+  const c = allIdx().filter(isCorrect).length;
+  showMsg(Math.round(c/a*100), "Overall progress");
+}
+
+(function initAndroidGestures(){
+  const indicator = $("edgeBack");
+  let active = false, edge = "left", startX = 0, startY = 0, progress = 0;
+
+  document.addEventListener("pointerup", () => {
+    try { window.parent.postMessage({ type: "QUIZ_ENSURE_FULLSCREEN" }, "*"); } catch(e) {}
+  }, { passive: true });
+
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { active = false; return; }
+    const t = e.touches[0];
+    const w = window.innerWidth;
+    if (t.clientX <= 36) {
+      active = true; edge = "left"; startX = t.clientX; startY = t.clientY; progress = 0;
+    } else if (t.clientX >= w - 36) {
+      active = true; edge = "right"; startX = t.clientX; startY = t.clientY; progress = 0;
+    } else {
+      active = false;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (!active || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) {
+      active = false;
+      indicator.style.opacity = "0";
+      return;
+    }
+    progress = edge === "left" ? dx : -dx;
+    if (progress > 14) {
+      const clamped = Math.min(progress, 90);
+      indicator.textContent = edge === "left" ? "‹" : "›";
+      indicator.style.left = edge === "left" ? Math.min(18, clamped * 0.25) + "px" : "auto";
+      indicator.style.right = edge === "right" ? Math.min(18, clamped * 0.25) + "px" : "auto";
+      indicator.style.transform = "translateY(-50%) scale(" + (0.85 + Math.min(0.2, clamped / 350)) + ")";
+      indicator.style.opacity = String(Math.min(1, progress / 65));
+      indicator.classList.toggle("ready", progress >= 65);
+    } else {
+      indicator.style.opacity = "0";
+    }
+  }, { passive: true });
+
+  function endGesture() {
+    if (active && progress >= 65) {
+      try { window.parent.postMessage({ type: "QUIZ_BACK" }, "*"); } catch(e) {}
+    }
+    active = false;
+    progress = 0;
+    indicator.style.opacity = "0";
+    indicator.classList.remove("ready");
+  }
+  document.addEventListener("touchend", endGesture, { passive: true });
+  document.addEventListener("touchcancel", endGesture, { passive: true });
+})();
+</script>
+</body>
+</html>

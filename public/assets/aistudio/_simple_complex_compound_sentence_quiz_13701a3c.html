@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentence Transformation Quiz</title>
+<style>
+  :root, :root.light { --bg:#f5f6fa; --card:#fff; --text:#1d2433; --muted:#6b7385; --accent:#0099FF; --ok:#1e9e5a; --bad:#d64545; --picked:#0099FF; --imp3:#d97706; --imp2:#0099FF; --imp1:#64748b; --line:rgba(100,116,139,.18); }
+  :root.dark { --bg:#111318; --card:#1b1e24; --text:#e8ebf3; --muted:#9aa3b8; --accent:#38BDF8; --ok:#3cc97f; --bad:#ff6b6b; --picked:#38BDF8; --imp3:#fbbf24; --imp2:#38BDF8; --imp1:#94a3b8; --line:rgba(148,163,184,.2); }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) { --bg:#111318; --card:#1b1e24; --text:#e8ebf3; --muted:#9aa3b8; --accent:#38BDF8; --ok:#3cc97f; --bad:#ff6b6b; --picked:#38BDF8; --imp3:#fbbf24; --imp2:#38BDF8; --imp1:#94a3b8; --line:rgba(148,163,184,.2); }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); min-height:100vh; min-height:100dvh; display:flex; justify-content:center; padding:10px; }
+  .app { width:100%; max-width:960px; }
+  .card { background:var(--card); border-radius:16px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  h1 { font-size:1.3rem; margin:0 0 6px; }
+  .muted { color:var(--muted); font-size:.9rem; line-height:1.45; }
+  p.muted { margin:0; }
+  .stats { display:flex; gap:8px; margin:14px 0; }
+  .stat { flex:1; background:var(--bg); border-radius:10px; padding:10px; text-align:center; color:var(--muted); font-size:.82rem; }
+  .stat b { display:block; font-size:1.2rem; color:var(--text); }
+  .progress { height:8px; background:var(--bg); border-radius:99px; overflow:hidden; margin:12px 0; }
+  .progress > div { height:100%; background:var(--accent); width:0; transition:width .2s; }
+  .qtop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+  .qnum { font-size:.84rem; color:var(--muted); font-weight:600; }
+  .qflags { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .flag { display:inline-block; padding:3px 8px; border-radius:6px; font-size:.76rem; font-weight:700; border:1px solid var(--line); background:var(--bg); }
+  .flag.imp3 { color:var(--imp3); border-color:rgba(217,119,6,.35); }
+  .flag.imp2 { color:var(--imp2); border-color:rgba(0,153,255,.35); }
+  .flag.imp1 { color:var(--imp1); }
+  .flag.rep { color:var(--ok); border-color:rgba(30,158,90,.35); }
+  .hard-btn { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:6px; font-size:.76rem; font-weight:700; border:1px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer; min-height:28px; transition:all .15s; }
+  .hard-btn:hover { border-color:var(--imp3); color:var(--imp3); }
+  .hard-btn.active { border-color:var(--imp3); background:rgba(217,119,6,.15); color:var(--imp3); }
+  .btn.hard-ready { border:1px solid rgba(217,119,6,.4); background:rgba(217,119,6,.1); color:var(--imp3); }
+  .exams-line { margin-top:8px; padding:7px 10px; border-radius:8px; background:var(--bg); font-size:.8rem; color:var(--muted); line-height:1.4; }
+  .exams-line b { color:var(--text); }
+  .qtext { font-size:1.12rem; line-height:1.5; margin:12px 0 14px; font-weight:600; }
+  .opt { display:block; width:100%; text-align:left; padding:12px 14px; margin:8px 0; border:2px solid transparent; border-radius:10px; background:var(--bg); color:var(--text); font-size:1rem; cursor:pointer; }
+  .opt:hover { border-color:var(--accent); }
+  .opt.correct { border-color:var(--ok); background:rgba(30,158,90,.15); }
+  .opt.wrong { border-color:var(--bad); background:rgba(214,69,69,.15); }
+  .opt.picked { border-color:var(--picked); background:rgba(0,153,255,.12); }
+  .opt:disabled { cursor:default; }
+  .row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .btn { flex:1; padding:12px; border:none; border-radius:10px; background:var(--accent); color:#fff; font-size:.96rem; font-weight:600; cursor:pointer; min-width:120px; min-height:44px; }
+  .btn.secondary { background:var(--bg); color:var(--text); }
+  .btn.danger { background:var(--bad); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .feedback { margin-top:12px; font-size:.94rem; min-height:1.2em; }
+  .score { font-size:2.4rem; font-weight:700; text-align:center; margin:10px 0; }
+  .review { margin-top:14px; padding:12px 0; border-top:1px solid var(--bg); font-size:.92rem; line-height:1.5; }
+  .hidden { display:none; }
+  label { display:flex; gap:8px; align-items:center; margin-top:12px; font-size:.95rem; }
+  input[type=number] { width:90px; padding:8px; border-radius:8px; border:1px solid var(--muted); background:var(--bg); color:var(--text); font-size:1rem; min-height:44px; }
+  .section { margin-top:16px; }
+  .hist { font-size:.9rem; color:var(--muted); margin-top:6px; line-height:1.6; }
+  .modal-wrap { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; }
+  .modal { background:var(--card); border-radius:16px; padding:26px 22px; max-width:380px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  .modal .mtext { font-size:1.1rem; line-height:1.6; margin:12px 0 20px; color:var(--text); }
+  .modal .btn { width:100%; }
+  .modal-wrap.hidden { display:none; }
+  .edge-back { position:fixed; top:50%; width:38px; height:56px; border-radius:12px; background:var(--card); color:var(--text); border:1px solid rgba(100,116,139,.25); box-shadow:0 6px 20px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; pointer-events:none; opacity:0; z-index:95; transition:background-color .12s, color .12s; }
+  .edge-back.ready { background:var(--accent); color:#fff; border-color:transparent; }
+</style>
+<script>
+(function(){
+  function applyTheme(explicitDark){
+    try {
+      if (typeof explicitDark === "boolean") {
+        document.documentElement.classList.toggle("dark", explicitDark);
+        document.documentElement.classList.toggle("light", !explicitDark);
+        return;
+      }
+      var m = new URLSearchParams(location.search).get("theme") || localStorage.getItem("eng2nd_theme_mode") || "system";
+      var d = m === "dark" || (m === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", d);
+      document.documentElement.classList.toggle("light", !d);
+    } catch(e) {}
+  }
+  applyTheme();
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ applyTheme(); });
+  }
+  window.addEventListener("storage", function(e){ if (e.key === "eng2nd_theme_mode") applyTheme(); });
+  window.addEventListener("message", function(e){
+    if (e.origin === window.location.origin && e.data && e.data.type === "QUIZ_THEME") {
+      applyTheme(!!e.data.isDark);
+    }
+  });
+})();
+</script>
+</head>
+<body>
+<div class="app">
+
+  <div id="home" class="card">
+    <h1>Sentence Transformation</h1>
+    <p class="muted">Source: MASTER — 161 Simple, Complex, Compound, Affirmative & Negative MCQs marked with exam citations, repeat counts, and importance (1–3).</p>
+    <div class="stats">
+      <div class="stat"><b id="sAnswered">0</b>answered</div>
+      <div class="stat"><b id="sLeft">0</b>left</div>
+      <div class="stat"><b id="sAcc">0%</b>accuracy</div>
+    </div>
+
+    <div class="section">
+      <button class="btn danger" id="resetBtn" style="width:100%">Reset everything</button>
+    </div>
+
+    <div class="section">
+      <button class="btn" id="contBtn" style="width:100%">Continue</button>
+      <p class="muted" id="contNote" style="margin-top:8px"></p>
+    </div>
+
+    <div class="section">
+      <div class="muted">Today's batch: next unanswered questions in order</div>
+      <div class="row" style="align-items:center">
+        <input type="number" id="batchN" min="1" value="30">
+        <button class="btn" id="batchBtn">Start today's batch</button>
+      </div>
+    </div>
+
+    <div class="section row">
+      <button class="btn secondary" id="allBtn">Do all remaining</button>
+      <button class="btn secondary" id="wrongBtn">Practice wrong</button>
+    </div>
+
+    <div class="section row">
+      <button class="btn secondary" id="imp3Btn">Importance 3</button>
+      <button class="btn secondary" id="repBtn">Most Repeated</button>
+    </div>
+
+    <div class="section row">
+      <button class="btn secondary" id="hardBtn">Practice hard (0)</button>
+    </div>
+
+    <label><input type="checkbox" id="shuffleOpt"> Shuffle answer options</label>
+    <label><input type="checkbox" id="shuffleQ"> Shuffle question order</label>
+
+    <div class="section">
+      <div class="muted">Recent sessions</div>
+      <div id="hist" class="hist">None yet</div>
+    </div>
+  </div>
+
+  <div id="quiz" class="card hidden">
+    <div class="qtop">
+      <div class="qnum" id="qnum"></div>
+      <div class="qflags" id="qflags"></div>
+    </div>
+    <div class="exams-line" id="qexams"></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="row">
+      <button class="btn secondary" id="quitBtn">Save &amp; exit</button>
+      <button class="btn secondary" id="finishNowBtn" disabled>Show answers</button>
+      <button class="btn" id="nextBtn" disabled>Next</button>
+    </div>
+  </div>
+
+  <div id="result" class="card hidden">
+    <h1>Batch finished</h1>
+    <div class="score" id="scoreText"></div>
+    <div class="muted" id="scoreSub" style="text-align:center"></div>
+    <p id="scoreMsg" style="text-align:center;font-size:1.05rem;color:var(--accent);margin:12px 0;font-weight:600"></p>
+    <div id="reviewList"></div>
+    <div class="row">
+      <button class="btn" id="homeBtn">Back to home</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal" class="modal-wrap hidden">
+  <div class="modal">
+    <div class="muted" id="mScore"></div>
+    <div class="mtext" id="mText"></div>
+    <button class="btn" id="mClose">Close</button>
+  </div>
+</div>
+<div id="edgeBack" class="edge-back" aria-hidden="true">‹</div>
+<script>
+// Format: [question, options[], correctIndex, exams[], repeatCount, importance(1|2|3), explanation]
+const QUESTIONS = [
+  ["The correct simple sentence of 'Although he spoke clumsily, I listened to him very carefully.'",["Though his speech is was clumsy, I listened to him carefully.","Despite the clumsiness of his speech, I listened to him carefully.","He spoke clumsily, then I listened to him carefully.","Despite speaking clumsy manner, I listened to him carefully."],1,["RU (K) 17-18"],1,2,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["Compound form of 'I will kill you if you don't speak the truth.'",["Speak the truth or I will kill you.","I will kill you, if you do not speak the truth.","I will not kill you if you speak the truth.","Speak the truth, then I will not kill you."],0,["JU (G) 17-18"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Simple form of 'The boy was diligent, so the teacher praised him.'",["The boy was diligence as the teacher praised him.","The teacher praised the boy for his diligent.","The teacher praised the boy for his diligence.","The boy was praised by the teacher for his diligence."],2,["JU (G) 17-18"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Choose the correct complex form: 'Weather permitting, the match will be held tomorrow afternoon.'",["As weather permits, the match will be held tomorrow afternoon.","Because weather permits, the match will be held tomorrow afternoon.","If weather permitted, the match would be held tomorrow afternoon.","If weather permits, the match will be held tomorrow afternoon."],3,["JnU (A) 16-17"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Which one is the correct sentence?",["Although he is poor, he is honest.","Although he is poor, so he is honest.","Although he is poor, but he is honest.","Although he is poor and he is honest."],0,["JnU (D) 16-17"],5,3,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["Simple form of 'It is certain that he will come.'",["He will certainly come.","Surely he will come.","His coming is more than certain.","There is a certainty in his coming."],0,["IU (C) 14-15"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Simple form of 'When the sun set we reached home.'",["The sun having set we reached home.","The sun set in we reached home.","The sun being set we reached home.","We reached home after setting the sun."],3,["IU (C) 14-15"],2,3,"Rule: Time/reason clauses transform between Participle/Nominative Absolute (Simple), 'When/Since/As' (Complex), and 'and/so' (Compound)."],
+  ["'You should not be a borrower or lender.' Make it compound without changing meaning.",["Do not be a borrower and a lender.","Never be a borrower and a lender.","Neither a borrower nor a lender be.","Do not borrow and lent."],2,["RU (Darshan) 05-06"],1,2,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["Choose the simple one for 'Speak the truth and I shall pardon you.'",["If you speak the truth, and I shall pardon you.","In the event of your speaking truth, I shall pardon you.","Speak the truth, and I shall pardon you.","When you speak the truth, then I shall pardon you."],1,["RU (04-05)"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Find the compound form of 'If you do not move, you will die.'",["Move and die.","You cannot move and die.","Move or die.","Let him move or he will die."],2,["CU (A) 19-20"],5,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He appeared at the examination but failed.' Transform into complex.",["Though he appeared at the examination but failed.","He was appeared at the examination but failed.","Having he appeared at the examination but failed.","Being he appeared at the examination but failed."],0,["RU (B) 19-20"],1,2,"Rule: Contrastive Complex ('Though/Although') transforms to Compound with coordinating conjunction 'but'."],
+  ["Correct simple sentence of 'I know that Jim is an honest boy.'",["I know Jim to be an honest boy.","I know the reason of Jim's honesty.","I know Jim to is an honest boy.","I know Jim's honesty."],0,["RU (B) 18-19"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'You have done a mistake and I know it.' (Make it simple)",["I know your mistake.","I know the mistake that you have done.","Do not do the mistake any more.","Do you know your mistake?"],0,["RU (B) 18-19"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Ten years have passed since his father died.' Make it simple.",["His father died since ten years.","His father has died ten years ago.","His father died ten years ago.","His father has died for ten years."],2,["RU (A1) 17-18"],1,2,"Rule: Time/reason clauses transform between Participle/Nominative Absolute (Simple), 'When/Since/As' (Complex), and 'and/so' (Compound)."],
+  ["'I know him.' Correct complex sentence:",["I know who was he.","I know who he is.","Who is he I know.","I know what is he."],1,["RU (B) 16-17"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Compound form of 'Without doing you will die.'",["Do and then die.","Either do or die.","Do or you will die.","Do or die."],3,["IU (H) 17-18"],4,3,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["'When we woke up, it was raining.' (Make it simple)",["At the time of his waking it was raining.","He woke up and it was raining.","He was wokeing up and it was raining.","He was woke up and at the same time it was raining."],0,["RU (I) 16-17"],1,2,"Rule: Time/reason clauses transform between Participle/Nominative Absolute (Simple), 'When/Since/As' (Complex), and 'and/so' (Compound)."],
+  ["Complex form of 'They cried out at the top of their voice.'",["They cried out so loudly that their voice weakened.","They cried out as highly as they expected.","They cried out as loudly as they could.","They cried out as loudly as was possible."],2,["IU (B) 15-16"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'You must work hard to succeed' (into compound one)",["If you work hard you will not fail.","You must work hard not for failing.","You must work hard to avoid failing.","You must work hard or you will fail."],3,["JnU (D) 14-15"],3,3,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["'I do not know the cause of his silence.' Make it complex.",["I do not know why he is silent.","I do not know why he was silent.","I know nothing why he is silent.","None of these."],0,["CU (G) 08-09"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'His silence proves that he is guilty.' Its simple form is:",["His silent proves his guiltiness.","His silence proves his guilt.","He is silent because he is guilty.","His silence shows him guilty."],1,["MASTER (Grammar Practice)"],1,1,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Choose the appropriate simple sentence of 'The student was disobedient and so the teacher punished him.'",["The teacher punished the student because he was disobedient.","As the student was disobedient teacher punished him.","The teacher punished the student for disobedience.","The teacher punished the student since he was disobedient."],2,["BEZA (AM) 18"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He gave a dress which was expensive.' (Simple)",["He gave me a dress expensive.","He gave me dress and it was expensive.","He gave me a expensive dress.","He gave me an expensive dress."],3,["14th Teacher Reg. 17"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Simple sentence of 'Munir is a boy who is good.'",["Munir is being a good boy.","Munir is not an ugly boy.","Muir has been a good boy.","Munir is a good boy."],3,["BRTA Motor Inspector 17"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'I saw him going to market.' (Compound)",["I saw him and he was going to market.","I saw him who was going to market.","I saw him and he to go to market.","I go to market which he was."],0,["14th Teacher Reg. 17"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He worked very hard so that he could succeed in life.' (Compound)",["He worked very hard but he could not succeed in life.","He worked very hard and he succeeded in life.","He worked very hard in order to succeed in life.","He wanted to succeed in life and so he worked very hard."],3,["13th Teacher Reg. (2) 16"],1,3,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["Complex form of 'Study hard or you will fail.'",["If you do not study hard, you will fail.","If you study hard, you will fail.","If you not study hard, you will fail.","In case of your study hard, you will fail."],0,["MASTER (Grammar Practice)"],3,3,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["Choose the correct sentence.",["Though he is strong but he is lazy.","Though he is strong, he is lazy.","Though he is strong, yet he is lazy.","Though he is strong or he is lazy."],1,["JnU (Jan) 14-15"],1,2,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["'Though he is poor, he is honest.' (Simple)",["Despite his poor, he is honest.","In spite of having poor, he is honest.","Despite his poverty, he is honest.","Despite his honesty, he is poor."],2,["8th Teacher Reg. 12"],5,3,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["Convert to complex: 'You are too young to understand.'",["You are very young that you do not understand.","You are so young that you do not understand.","You are not old so you cannot understand.","You are so young that you cannot understand."],3,["Foreign Ministry 06"],1,3,"Rule: 'too + adj + to + V1' (Simple) transforms to 'so + adj + that + subject + cannot/could not + V1' (Complex)."],
+  ["Change into complex: 'Tell me your name.'",["Tell me what is your name.","Tell me the name you bear.","Tell me what your name.","Tell me what your name is."],3,["Govt. Asst. Teacher 98"],4,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'A rolling stone gathers no moss.' The complex form of the sentence is:",["Since a stone is rolling, it gathers no moss.","Though a stone is rolls, it gathers no moss.","A stone what rolls gathers no moss.","A stone that rolls gathers no moss."],3,["37th BCS"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Select the right compound structure of 'Though he is poor, he is honest.'",["He is poor and honest.","As he is poor, he is honest.","He is poor but honest.","Since he is poor, he is honest."],2,["38th BCS"],5,3,"Rule: Contrastive Complex ('Though/Although') transforms to Compound with coordinating conjunction 'but'."],
+  ["'Move or die.' (Simple)",["You move, you will die.","In case of your failure to move, you will die.","If you move, you will die.","Move and die."],1,["16th Teacher Reg. 19"],5,3,"Rule: Negative condition ('If...not / Unless / Or') becomes 'In case of failure to / Without + V-ing' in Simple."],
+  ["'Do or die' (Make it simple)",["By doing you will die.","Without doing you will die.","By doing you won't die.","Without doing you won't die."],1,["MASTER (Grammar Practice)"],4,3,"Rule: Negative condition ('If...not / Unless / Or') becomes 'In case of failure to / Without + V-ing' in Simple."],
+  ["'I went there to seek a job.' (Compound)",["I went there and seeked a job.","I went there so that I could seek a job.","I went there for seeking a job.","I went there and sought a job."],3,["MASTER (Grammar Practice)"],1,1,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Unless you work hard, you will not succeed.' (Compound)",["Without working hard and you will not succeed.","Work hard or you will not succeed.","Work hard and you will not succeed.","You work hard and will not succeed."],1,["MASTER (Grammar Practice)"],1,1,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["Which is the complex sentence: 'Unfortunately, he failed'?",["He is unfortunately failed.","It is unfortunately that he failed.","He is failed unfortunately.","It is unfortunate that he failed."],3,["MASTER (Grammar Practice)"],1,1,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Change into complex: 'Without your help he can do nothing.'",["Without your help what can he do.","Unless you help him he can do nothing.","He can do nothing without your help.","He cannot do anything unless you help him."],1,["MASTER (Grammar Practice)"],1,1,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["Choose the simple sentence of 'This is the needle with which she knits.'",["This is her knitting needle.","This is the needle the she uses for knitting.","This is the needle for knitting.","This needle can be used for knitting."],0,["MASTER (Grammar Practice)"],1,1,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'It is beyond doubt that he is a brave man.' (Simple)",["It is doubtless that he is a brave man.","There is no doubt that he is a brave man.","Undoubtedly he is a brave man.","He is a brave man and there is no doubt about it."],2,["MASTER (Grammar Practice)"],1,1,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Certainly, I shall stand by you.' (Complex)",["I shall stand by you and it is certain.","It is certain that I shall stand by you.","It is certainly that I shall stand by you.","There is no doubt that I shall stand by you."],1,["MASTER (Grammar Practice)"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'It is man who is the maker of his own fortune.' (Simple)",["Man is the maker of his own fortune.","Man makes his own fortune.","Men are makers of his own fortune.","Men make his own fortune."],0,["6th Teacher Reg. 10"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'I have no money that I can spare.' (Simple sentence is)",["I have no money to spare.","I have not so money to be spared.","I have money but not to spare."],0,["MASTER (Grammar Practice)"],1,1,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Proper simple form of 'Only those who are the fittest will survive.'",["Only the fittest will survive.","None but the fittests will survive.","The fittest people will survive.","The unfit will die."],0,["BU B 15-16"],1,2,"Affirmative-to-Negative rule: 'Only / Alone' for a person becomes 'None but', and for things becomes 'Nothing but'."],
+  ["Identify the correct transformation of 'Health is wealth' into complex.",["Health and wealth are the same.","It is health which is wealth.","Health is wealthy.","Health is a good wealth."],1,["DU C 00-01"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Complex: 'He confessed his guilt.'",["He confessed when he became guilty.","He confessed that he was guilty.","He confessed because he was guilty.","He confessed though he was not guilty."],1,["RU (E, Joda) 16-17"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["The correct complex sentence of 'I know the reason of his silence.'",["I know why he is silent.","I know what he silent for.","I know why is he silent.","Why is he silent I know?"],0,["RU (B) 12-13"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Which one is the correct simple form of 'He said that he was innocent.'",["He announced that he was innocent.","He expressed his innocence.","He told about his innocence.","He declared his innocence."],3,["NU 07-08"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'I don't know his father's name.' Make it a complex sentence.",["I do not know his father name.","I do not know what name his father has.","I do not know what his father's name is.","I do not know that what his father's name is."],2,["RU 07-08"],4,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He died in the village where he was born.' The simple form is:",["He died in his village.","He was born in a village and died in the same village.","He died in his native village.","He died in a village where his birth took place."],2,["JU 10-11"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["She is — to reach the shelf.",["so tall","tall as","tall enough","too tall"],2,["Drug Control 13"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["He is working hard ____.",["as he can shine in life","that he can shine in life","to shine in life","so that he can shine in life"],3,["10th Teacher Reg. 18"],1,3,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["'In spring, the cuckoo sings.' Make it complex.",["When it is spring, the cuckoo sings.","The cuckoo sings in spring.","The cuckoo sings only in spring.","When the spring comes, the cuckoo sings."],0,["RU LS 08-09"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Does he wish me to go. Which one is complex?",["Does he want that I should go?","Does he wish my going?","Does he wish that I should go?","Does he wish that I may go?"],2,["IU (B) 10-11"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He wants that I should go.' (Make it simple)",["He wants my going.","He wants me to go.","He wants that I must go.","He wants that I might go."],1,["RU 09-10"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Complex form of 'They admitted their guilt.'",["They admitted that they were guilty.","They admitted when they were guilty.","They admitted because they were guilty.","They admitted, they have guiltiness."],0,["BRUR (B) 12-13"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'I know her name.' (Make it complex)",["What her name I know.","I know what is her name.","I know what her name is.","Her name I know."],2,["RU 07-08"],4,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'If he does not do, he will die.' (Compound)",["Do and die.","Do or die.","He cannot do and die.","Let him do or he will die."],3,["RU 08-09"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Move and die.' (Make it simple)",["Move or Die.","In case of your moving you will die.","Move unless you die.","Move never you will die."],1,["RU (G) 12-13"],5,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Move or die.' (Make it simple)",["You shall move to die.","In case of your failure to move you will die.","If you don't move you will die.","You will to move to die."],1,["JnU (A) 15-16"],5,3,"Rule: Negative condition ('If...not / Unless / Or') becomes 'In case of failure to / Without + V-ing' in Simple."],
+  ["Choose the simple form: 'If you help me, I will help you.'",["In case of your helping me I will help you.","In case you help me I will help you.","By your help I will help you.","Despite your help I will help you."],0,["JnU (A) 15-16"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["The complex sentence of 'He is too weak to walk.'",["He is so weak that he cannot walk.","He is very weak to walk.","He is so weak to walk.","He is to weak to walk."],0,["RU (F1) 12-13"],2,3,"Rule: 'too + adj + to + V1' (Simple) transforms to 'so + adj + that + subject + cannot/could not + V1' (Complex)."],
+  ["'The man is so weak that he cannot walk.' (Simple)",["The man is too weak to walk.","The man is so weak to walk.","The man is too weak for him to walk.","The man is so weak for him to walk."],0,["10th Teacher Reg. (2) 18"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He is so dishonest that he cannot speak the truth.' (Simple)",["He is too dishonest that he cannot speak the truth.","He is too dishonest to be spoken the truth.","He is too dishonest to speak the truth.","He is very dishonest and cannot speak the truth."],2,["11th Teacher Reg. 18"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'The grass was so wet that we could not sit on it.' Make it simple.",["The grass was very wet to sit on.","The grass was too wet for us to sit on.","The grass was wet enough for us to sit on.","The grass was much wet for us to sit on."],1,["JKKNIU (AL) 18-19"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He is poor but honest.' (Make it simple)",["In spite of his poverty he is honest.","He is poor and honest.","Though he is poor but honest also.","He is poor, so he is honest."],0,["RU 03-04"],2,3,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["'He is rich, but he is unhappy.' Make it simple.",["Although he is rich but he is unhappy.","In spite of his richness, he is unhappy.","In spite of his riches, he is unhappy.","Though he is rich, he is unhappy."],2,["RU 07-08"],4,3,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["'Though he is rich, he is not happy.' (Make it simple)",["He is rich but not happy.","In spite of being a rich man, he is not happy.","In spite of a rich man, he is not happy.","In spite of a rich man, he is happy."],1,["RU 07-08"],4,3,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["'In spite of being old, he was young at heart.' The compound sentence of it is:",["Though he was old he was young at heart.","He was too old to be young at heart.","He was old but young at heart.","All of the above."],2,["RU 09-10"],1,2,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["'Move and die.' (Simple)",["If you move, you will die.","By moving you will die.","Without moving you will die.","If you do not move, you will die."],1,["7th Teacher Reg. 11"],5,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Give the simple form of 'Study well or you will fail.'",["In case of your studying you will fail.","In case of your not studying well you will fail.","Despite your studying well you will fail.","In spite of your studying well you will fail."],1,["JnU (D) 15-16"],3,3,"Rule: Negative condition ('If...not / Unless / Or') becomes 'In case of failure to / Without + V-ing' in Simple."],
+  ["'I had done the work and went home.' (Simple)",["Having done the work, I went home.","Being done the work, I went home.","Because of being done the work, I went home.","As I had done the work, I went home."],0,["Special Teacher Reg. 10"],1,3,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["'Since the water was hot, I could not drink it.' Correct simple sentence:",["The water was very hot, so I could not drink it.","The water being very hot, I could not drink it.","As the water being very hot, I could not drink it.","I could not drink the water because it was hot."],1,["RU (F) 14-15"],1,2,"Rule: Time/reason clauses transform between Participle/Nominative Absolute (Simple), 'When/Since/As' (Complex), and 'and/so' (Compound)."],
+  ["'He shut the door and went out.' (Make it simple)",["Shutting the door, he went out.","He shutting the door before went out.","He went out shutting door.","Closing the door he went out."],0,["RU 06-07"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'The man said this and went away.' (Complex)",["Saying this the man went away.","Having said this the man went away.","The man went away after he had said this.","None of the above."],2,["KU (BBA) 11-12"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Though he is poor, he is happy.' (Simple)",["Despite his poverty, he is happy.","In spite of his being poor, he is unhappy.","He is poor but happy.","In spite of his poorness, he is happy."],0,["6th Teacher Reg. 10"],5,3,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["'Though he tried hard, he failed.' (Compound)",["He tried and failed.","In spite of his trying hard, he failed.","He tried hard but failed.","But for his trying hard, he failed."],2,["7th Teacher Reg. 11"],1,3,"Rule: Contrastive Complex ('Though/Although') transforms to Compound with coordinating conjunction 'but'."],
+  ["Find the complex form of 'He is poor but honest.'",["Although he is poor he is honest.","He being poor is honest.","Despite his poverty he is honest.","In spite his honesty he is poor."],0,["JnU (B) 10-11"],5,3,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["Which is a compound sentence?",["Work hard and you will succeed.","Work hard for success.","If you work hard, you will succeed.","You need to be hard working to succeed."],0,["RU (G, Science) 16-17"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'The man with a stick in his hand was walking across the road.' This sentence is an example of",["a simple sentence","an imperative sentence","a complex sentence","an exclamatory sentence"],0,["COU (B) 15-16"],1,2,"Simple sentence has exactly one subject and one finite verb (one independent clause)."],
+  ["Which one is a simple sentence?",["If I make a promise I keep it.","You can talk as much as you like.","While there is life there is hope.","He will pay only under compulsion."],3,["BSMRSTU (E) 13-14"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'You must work for success.' (Make it compound without changing meaning)",["Work hard for the success.","Work hard for success.","Work hard to succeed.","Work hard and you will succeed."],3,["RU 04-05","RU 10-11"],3,3,"Rule: Negative conditional ('If you do not / Unless') converts to Compound using 'Imperative + or / else'."],
+  ["'Because of illness, he could not attend the meeting.' This is a ____ sentence.",["simple","complex","compound","multiple"],0,["IU (BBA) 11-12"],1,3,"Rule: A sentence with one finite verb (using participle, 'because of', or prepositional phrase) is a Simple sentence."],
+  ["'I saw that the boy was playing.' It is an example of a",["complex sentence","compound sentence","simple sentence","exclamatory sentence"],0,["IU (C) 09-10"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'If we don't read we become trapped in our own individual minds' is a",["compound sentence","complex sentence","simple sentence","clause"],1,["RU (A, Joda) 15-16"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'Besides robbing the poor child, he also murdered her' is",["a compound sentence","a simple sentence","a complex sentence","an optative sentence"],1,["RU (Economics) 09-10"],2,3,"Simple sentence has exactly one subject and one finite verb (one independent clause)."],
+  ["'The tiger having fallen, he climbed down from the tree.'",["complex sentence","simple sentence","compound sentence","negative sentence"],1,["RU (E) 11-12"],1,2,"Rule: A sentence with one finite verb (using participle, 'because of', or prepositional phrase) is a Simple sentence."],
+  ["Pattern of 'Besides making a promise, he kept it.'",["Complex sentence","Compound sentence","Simple sentence","Negative sentence"],2,["CU (A) 06-07"],2,3,"Simple sentence has exactly one subject and one finite verb (one independent clause)."],
+  ["'There is no meaning in what you say' — what type of sentence is it?",["simple sentence","compound sentence","positive sentence","complex sentence"],3,["KU (BS) 12-13"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'Study hard otherwise you will fail.' What kind of sentence is this?",["Simple","Compound","Complex","None of these"],1,["IU (B) 09-10"],3,3,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["Choose the correct complex sentence.",["I wanted to see my ailing father and so I went home.","I went home in order that I might see my ailing father.","I went home to see my ailing father.","I went seeing my ailing father."],1,["KU (Bio school) 09-10"],1,2,"Rule: Purpose infinitive ('to + V1') becomes 'so that / in order that + subject + may/might/can/could' in Complex."],
+  ["Which one is a complex sentence?",["The water being very hot, I couldn't drink it.","Since the water was very hot, I couldn't drink it.","Being poor, I couldn't buy a chain.","Because of his playing well, he won the game."],1,["RU (E1) 17-18"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Though he was very rich, he was still very unhappy' is a",["simple sentence","complex sentence","compound sentence","conditional sentence"],1,["JnU (A) 17-18"],4,3,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["'He looked all around and disappeared.' The type of this sentence is",["simple","compound","complex","negative"],1,["JnU (A) 17-18"],1,2,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["The sentence 'He ate rice and came to school' is",["Simple","Complex","Compound","None"],2,["IU (D) 17-18"],1,2,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["'Killing the bird, the old man brought bad luck to the crew' is a",["complex sentence","compound sentence","simple sentence","none of them"],2,["RU (E1) 17-18"],1,2,"Simple sentence has exactly one subject and one finite verb (one independent clause)."],
+  ["'Without working hard, you will not prosper in life' is a",["conditional sentence","compound sentence","complex sentence","simple sentence"],3,["RU (E2) 17-18"],1,2,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["'I saw a boy who was poor' is a",["simple sentence","compound sentence","complex sentence","none of them"],2,["RU (E3) 17-18"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'You should apologize for what you have done' is a",["complex sentence","simple sentence","compound sentence","adverbial clause"],0,["BSMRSTU (D) 17-18"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["The girl who sat next to me is an architect. It is a:",["simple sentence","complex sentence","compound sentence","complex-compound sentence"],1,["RU (A, Joda) 16-17"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["A complex sentence is one which contains",["one independent clause and one subordinate clause","two subordinate clauses","two independent clauses","neither of the above"],0,["IU (C) 17-18"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'He is diligent, therefore he will succeed' is a",["compound-complex sentence","compound sentence","simple sentence","complex sentence"],1,["NU (Humanities) 08-09"],1,2,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["'He is a boy who has his merit.' This sentence is",["exclamatory","compound","complex","simple"],2,["KU (Bio school) 15-16"],2,3,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["Which of the following is a compound sentence?",["After he came here, he talked to him.","He came here but I did not talk to him.","He stopped to talked to him.","He could not but talked to him."],1,["JnU (A) 16-17"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'If you read, you will learn.' This sentence is a",["simple sentence","complex sentence","compound sentence","negative sentence"],1,["RU 07-08"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'She spoke very strongly and you listened to her.' It is an example of",["a complex sentence","a compound sentence","simple sentence","both simple and complex"],1,["BTV & Advertising 06-07"],1,2,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["'One day the sailors saw an albatross flying towards the ship.' It is an example of",["Complex sentence","Compound sentence","Simple sentence","None of them"],2,["IU 09-10"],1,2,"Simple sentence has exactly one subject and one finite verb (one independent clause)."],
+  ["Identify the complex sentence.",["He confessed his crime.","The management is thoroughly bad.","He finished his exercise and put away his books.","He bought the library which belonged to his uncle."],3,["Customs 00-01"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'A hundred percent marks in English is too high to achieve.' is a ____ sentence.",["Simple","Complex","Incorrect","Compound"],0,["Secondary Asst. 01"],1,2,"Rule: 'too + adj + to + V1' (Simple) transforms to 'so + adj + that + subject + cannot/could not + V1' (Complex)."],
+  ["'He had many acquaintances but few really close friends.' This is an example of",["Compound sentence","Complex sentence","Simple sentence","Contracted sentence"],0,["RU C 19-20"],1,2,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["Which one is a complex sentence?",["This is the act of a wise man.","This is an act and a wise man does it.","This act is done by a wise man.","This is the act that a wise man does."],3,["KU B 19-20"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'She was not so young as I expected' is an example of",["compound sentence","complex sentence","simple sentence","conditional sentence"],1,["RU (A2) 18-19"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["The South Pole is too cold for human beings to live in. It is a:",["simple sentence","complex sentence","compound sentence","multiple sentence"],0,["KU (B) 18-19"],1,2,"Rule: 'too + adj + to + V1' (Simple) transforms to 'so + adj + that + subject + cannot/could not + V1' (Complex)."],
+  ["Which is a simple sentence?",["Tell me what you mean by this.","He always does not speak as he thinks.","If I make a promise, I keep it.","The machine is working beyond our expectation."],3,["IU (C) 03-04","KU 06-07","RU (C1) 18-19"],3,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'All that glitters is not gold.' This sentence is",["simple","complex","compound","complex-compound"],1,["RU (E1) 17-18"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["Which one is a compound sentence?",["Seeing the police the thief ran away.","The thief saw the police while he ran away.","When the thief saw the police, he ran away.","The thief saw the police and ran away."],3,["RU (E1) 17-18"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["A compound sentence has ---",["A subject and a finite verb","One principal clause and one sub-ordinate clause","Two or more co-ordinate clauses","Two or more sub-ordinate clauses"],2,["Cooperative Officer 17"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["A compound sentence must have --- principal clause.",["More than one","Three","Four","None"],0,["Cooperative Officer 08"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Identify the compound sentence.",["If you read you will learn","Turning to the left you will see the shop","I shall work or I shall fail","Had I the wings of a bird"],2,["RU (F1) 12-13"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Do or die' is a",["complex sentence","compound sentence","simple sentence","conditional sentence"],1,["JUST F 15-16"],4,3,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["Which one is a compound sentence?",["As I am weak I cannot walk.","Owing to weakness I cannot walk.","I am weak but I can walk.","I can walk although I am weak."],2,["IU (Law) 04-05"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'We must not be late, else we will miss the train.' This is a",["compound sentence","complex sentence","simple sentence","interrogative sentence"],0,["40th BCS"],1,3,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["'Do or die' is a/an ____ sentence.",["simple","complex","compound","interrogative"],2,["COU (A) 19-20"],4,3,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["What type of sentence is 'Work or you will fail'?",["a complex sentence","a compound sentence","an optative sentence","a simple sentence"],1,["Bangladesh Railway 18"],1,3,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["'Jumping up he ran away' This sentence is",["simple","compound","complex","gerund"],0,["Ministry Quota 18"],1,3,"Simple sentence has exactly one subject and one finite verb (one independent clause)."],
+  ["All the following sentences are compound except:",["He was ill, therefore, he could not come.","Speak the truth and I shall pardon you.","He must return the goods or pay the bill.","I offended him as did this."],3,["Pally Sanchay Bank 18"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'Learn English and get a good job.' It is a/an ____.",["complex sentence","simple sentence","compound sentence","exclamatory sentence"],2,["Narcotics 18"],1,3,"Compound sentence contains two or more independent/co-ordinate clauses joined by coordinating conjunctions (and, but, or, therefore, else)."],
+  ["'There is nothing nobler than love' is a/an",["assertive sentence","simple sentence","compound sentence","complex sentence"],3,["Population Dept. 17-18"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'I know what his name is' is a ____ sentence.",["compound","complex","simple","exclamatory"],1,["Post Office 18"],4,3,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'Though, Although, Because, Since, As' implies the —",["Negative sentence","Complex sentence","Compound sentence","None"],1,["JU (D3) 13-14"],1,2,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["Although he is rich, he is an honest man. This is a",["simple sentence","complex sentence","compound sentence","multiple sentence"],1,["IU (C) 11-12"],4,3,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["'Fight till you die' — what kind of sentence is it?",["Simple","Complex","Compound","Complex-Compound"],1,["PM Office 17"],1,3,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["If it rains, the match will be postponed. The type of sentence is:",["simple","negative","complex","compound"],2,["JnU (A) 17-18"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["'What is lotted cannot be blotted.' This is a",["Simple sentence","Compound sentence","Complex sentence","Multiple sentence"],2,["RU (B-Law) 16-17"],1,2,"Complex sentence has one principal clause and one or more subordinate clauses (who, which, that, what, if, when, though, because, till)."],
+  ["Which one is a complex sentence?",["Some students like to study in the morning.","I hate running, but like walking.","They are studying because they have a test in the afternoon.","Too many cooks spoil the broth."],2,["JnU (D) 14-15"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Which one is a complex sentence?",["Despite his poverty, he is honest.","Having reached in London, he will attend a conference.","He is poor but honest.","The man who came here this morning is my brother."],3,["JnU (D) 11-12"],1,2,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Which one is a complex sentence?",["Though Rajib is ill, he regularly attends classes.","Despite his illness, he regularly attends classes.","In spite his illness, he regularly attends classes.","Rajib is ill, but regularly attends classes."],0,["JnU (A) 10-11"],1,2,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["A simple sentence has —",["Only one subject and many verbs.","Only one subject and one finite verb.","Only one subject and two verbs.","A subordinate clause."],1,["RU 04-05"],3,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["A simple sentence consists of —",["one clause","more than one clause","two clauses","more than two clauses"],0,["BSMRSTU (B) 11-12"],3,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["What is a simple sentence?",["A small sentence","An assertive sentence","An one-clause sentence","An easy-to-understand sentence"],2,["RU C 19-20"],3,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Simple sentence —",["I saw that he was reading.","I saw him reading.","I saw him when he was reading.","I saw a man who was lame."],1,["IU (D) 12-13"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Which is the correct simple sentence?",["The sun rose and the fog dispersed.","The fog being dispersed, the sun rose.","When the sun rose, the fog dispersed.","The sun having risen, the fog dispersed."],3,["KU (Arts) 11-12"],2,3,"Rule: Time/reason clauses transform between Participle/Nominative Absolute (Simple), 'When/Since/As' (Complex), and 'and/so' (Compound)."],
+  ["Which of the following sentences is a simple sentence?",["In spite of his poverty he is happy.","I know that he is rich.","Do ro die.","I respect him as he loves me."],0,["Cooperative Officer 97"],2,3,"Rule: 'Though/Although' (Complex) or 'but' (Compound) becomes 'In spite of / Despite + noun/V-ing' in a Simple sentence."],
+  ["A complex sentence has —",["One principal/main clause and one or more subordinate clauses.","One subject and more subordinate clauses.","One principal verb and one clause.","None."],0,["DU (IER) 07-08"],2,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["'When I was reading a book, he came.' It is a —",["Simple sentence","Complex sentence","Compound sentence","Exclamatory sentence"],1,["Health Ministry 16"],1,3,"Rule: A sentence with one principal clause and a subordinate clause introduced by 'when/since/as/because/who/that' is Complex."],
+  ["Write the name of the sentence 'The cow is more useful than most other animals.'",["Assertive sentence","Compound sentence","Complex sentence","Simple sentence"],0,["RAKUB 2015"],1,3,"Degree / Sentence type transformation preserving original meaning without altering sense."],
+  ["He is the best boy in the class. (Make it negative)",["No other boy in the class is so good as he.","None other than he is a good boy in the class.","He is not the best boy in the class.","He is nothing but the best boy in the class."],0,["Islami Bank 2025"],1,3,"Degree / Sentence type transformation preserving original meaning without altering sense."],
+  ["Which one is a complex sentence?",["Go away!","Although if rained, we went out.","It rained.","I went home."],1,["Grameen Bank 2025"],1,3,"Rule: Subordinating conjunction 'Though / Although' introduces a Complex sentence showing contrast."],
+  ["Comparative/superlative: the comparative degree of 'Prettiest' is:",["Prettyer","Prestier","Prettier","Pretty"],2,["Janata Bank 2020"],1,3,"Degree / Sentence type transformation preserving original meaning without altering sense."],
+  ["'We can gain nothing without labour.' The positive form is:",["Nothing is not be gained without labour.","Nothing is to be gained without labour by us.","Nothing is to be gained by is without labour.","Nothing can be gained without labour."],3,["Islami Bank 2019"],1,3,"Rule: Negative condition ('If...not / Unless / Or') becomes 'In case of failure to / Without + V-ing' in Simple."],
+  ["Make simple: 'Work hard to avoid failure.'",["Work hard or fail.","Working hard for avoiding failure.","Work hard, unless you fail.","Without working hard you cannot avoid failure."],3,["PKB Officer 2021"],3,3,"Rule: Negative condition ('If...not / Unless / Or') becomes 'In case of failure to / Without + V-ing' in Simple."],
+  ["Transform without changing meaning: 'Beena is a meritorious girl.'",["Beena is a girl who had merit.","Beena is a girl who has her merit.","Beena is not a foolish girl.","What a meritorious girl Beena was!"],2,["Bangladesh Bank 2019"],2,3,"Rule: Conditional Simple ('By / Without + V-ing') expands into Complex ('If...') or Compound ('and / or')."],
+  ["Change into negative: 'He is the only person fit for the job.' The best answer is: ___ fit for the job.",["He is not the only one","No other person but he is","No other person buy you are","He is none but"],3,["Agrani Bank 2017"],2,3,"Affirmative-to-Negative rule: 'Only / Alone' for a person becomes 'None but', and for things becomes 'Nothing but'."],
+  ["The negative form of 'Man is mortal.' is",["Man is not mortal.","Man cannot be mortal.","Man is not immortal.","Man will not be mortal."],2,["BHBFC 2017"],1,3,"Affirmative-to-Negative rule: Use 'not + antonym' (mortal -> not immortal; meritorious -> not foolish) to keep meaning unchanged."],
+  ["The negative form of 'A child likes sweets only.' is",["A child likes none but sweets.","A child likes nothing but sweets.","A child likes but sweets.","A child likes not more sweets."],1,["BKB 2017"],2,3,"Affirmative-to-Negative rule: 'Only / Alone' for a person becomes 'None but', and for things becomes 'Nothing but'."],
+  ["'May Allah help you.' It is an",["optative sentence","exclamatory sentence","assertive sentence","none of the above"],0,["BKB 2017"],1,3,"A sentence expressing a wish or prayer ('May...') is an Optative sentence."],
+  ["As soon as he saw me, he ran away. Choose the negative form.",["No sooner had he seen me he ran away.","No sooner had he seen me than he ran away.","No sooner he saw me than he ran away.","He did not see me and he ran away."],1,["Combined 8 Banks 2026"],1,3,"Affirmative-to-Negative rule: 'As soon as' becomes 'No sooner had + subject + V3 ... than + past indefinite'."],
+  ["The complex form of 'The management of the bank is thoroughly meticulous.'",["The management of the bank is as meticulous as it could be.","The management of the bank is very meticulous.","The management of the bank is very much meticulous as it could be.","The management of the bank is very much meticulous."],2,["Sonali Bank 2018"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."],
+  ["Identify the correctly transformed sentence of 'The mangoes are too cheap to be good.'",["The mangoes are very cheap, so they are not good.","The mangoes are so cheap that they cannot be good.","The mangoes being cheap cannot be good.","The mangoes are cheap they are not good."],1,["BKB 2017"],1,3,"Rule: 'too + adj + to + V1' (Simple) transforms to 'so + adj + that + subject + cannot/could not + V1' (Complex)."],
+  ["Choose the correct sentence (Fetch water).",["Go to fetch some water for me.","Go and fetch some water for me.","Fetch and bring some water for me.","Fetch some water for me."],3,["Islami Bank 2025"],1,3,"Standard English sentence transformation rule preserving grammatical equivalence and meaning."]
+];
+const MSGS = ["বাল পরছো,যাও পরো আবার😡", "এতোদিন এ কি বাল পরলা😒,যাও বই নিয়া বসো", "পড়ার সময় পড়া বাদ দিয়া গফ রে টাইম দিলে এডাই হইব😒 যা পরতে বয়", "হাগা মুতা বাদ দিয়া পরতে হইব🤧", "জিবনে কামলা খাটতে না চাইলে পরতে হবে আরো🤡", "উফফ বেবি চাকরি টা মনে হয় পেয়েই যাবে তুমি 🫦🫦", "আরেকটু পরলেই মেয়ের বাপসহ বিয়ে বসবে 🫣", "উমা পড়তে পড়তে কি গোয়ার চামড়া তুলে ফেলেছো?😆", "এভাবেই দিন রাত এক করে ভালো করতে হবে,তাহলেই তো সাদিয়া হবে তোমার🫦", "বিচিএস কেডার 🤑💰💸", "তুই সিউর বাটপারি করচস,নিজের জিবন এর সাথে এইসব বাটপারি বাদ দে ছালা 😡"];
+function msgFor(p){
+  if (p <= 10) return MSGS[0];
+  if (p <= 20) return MSGS[1];
+  if (p <= 30) return MSGS[2];
+  if (p <= 40) return MSGS[3];
+  if (p <= 50) return MSGS[4];
+  if (p <= 60) return MSGS[5];
+  if (p <= 70) return MSGS[6];
+  if (p <= 80) return MSGS[7];
+  if (p <= 90) return MSGS[8];
+  if (p <= 94) return MSGS[9];
+  return MSGS[10];
+}
+
+const KEY = 'sentQuiz_v1';
+let st = load();
+let locked = false;
+const $ = id => document.getElementById(id);
+
+function load(){
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY)) || {};
+    return { answers: d.answers || {}, hard: (d.hard && typeof d.hard === 'object') ? d.hard : {}, batch: d.batch || null, history: d.history || [], shuffle: !!d.shuffle, shuffleQ: !!d.shuffleQ };
+  } catch(e) { return { answers:{}, hard:{}, batch:null, history:[], shuffle:false, shuffleQ:false }; }
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
+
+function isCorrect(i){ return st.answers[i] !== undefined && st.answers[i] === QUESTIONS[i][2]; }
+function allIdx(){ return QUESTIONS.map((_,i)=>i); }
+function remaining(){ return allIdx().filter(i => st.answers[i] === undefined); }
+function wrongIdx(){ return allIdx().filter(i => st.answers[i] !== undefined && !isCorrect(i)); }
+function hardIdx(){ return allIdx().filter(i => !!(st.hard && st.hard[i])); }
+function imp3Idx(){ return allIdx().filter(i => QUESTIONS[i][5] === 3); }
+function repIdx(){ return allIdx().filter(i => QUESTIONS[i][4] >= 2); }
+function isHard(i){ return !!(st.hard && st.hard[i]); }
+function toggleHard(i){
+  if (!st.hard) st.hard = {};
+  if (st.hard[i]) delete st.hard[i];
+  else st.hard[i] = true;
+  save();
+}
+
+function showMsg(p, scoreLabel){
+  $("mScore").textContent = scoreLabel || (p + "% success");
+  $("mText").textContent = msgFor(p);
+  $("modal").classList.remove("hidden");
+}
+$("mClose").onclick = () => $("modal").classList.add("hidden");
+$("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.add("hidden"); };
+
+function show(id){ ["home","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+
+function home(){
+  show("home");
+  const answered = allIdx().filter(i => st.answers[i] !== undefined).length;
+  const correct = allIdx().filter(isCorrect).length;
+  $("sAnswered").textContent = answered;
+  $("sLeft").textContent = QUESTIONS.length - answered;
+  const pct = answered ? Math.round(correct/answered*100) : 0;
+  $("sAcc").textContent = pct + "%";
+
+  if (st.batch) {
+    $("contNote").textContent = `Unfinished batch: question ${st.batch.ids[st.batch.pos]+1}, ${st.batch.pos} of ${st.batch.ids.length} done.`;
+  } else {
+    const nxt = remaining()[0];
+    $("contNote").textContent = nxt === undefined ? "Everything is answered." : `Next unanswered: question ${nxt+1}.`;
+  }
+  $("contBtn").disabled = !st.batch && remaining().length === 0;
+  $("wrongBtn").textContent = `Practice wrong (${wrongIdx().length})`;
+  $("wrongBtn").disabled = wrongIdx().length === 0;
+  $("allBtn").textContent = `Do all remaining (${remaining().length})`;
+  $("allBtn").disabled = remaining().length === 0;
+  $("imp3Btn").textContent = `Importance 3 (${imp3Idx().length})`;
+  $("repBtn").textContent = `Most Repeated (${repIdx().length})`;
+  const hc = hardIdx().length;
+  $("hardBtn").textContent = `Practice hard (${hc})`;
+  $("hardBtn").disabled = hc === 0;
+  $("hardBtn").classList.toggle("hard-ready", hc > 0);
+  $("shuffleOpt").checked = st.shuffle;
+  $("shuffleQ").checked = st.shuffleQ;
+  const h = st.history.slice(-5).reverse();
+  $("hist").innerHTML = h.length ? h.map(x => `${x.date}: ${x.correct}/${x.total} correct`).join("<br>") : "None yet";
+}
+
+function startBatch(ids, label, instant){
+  if (!ids.length) return;
+  st.batch = { ids, pos: 0, results: [], label, instant: !!instant };
+  save();
+  runBatch();
+}
+
+function shuffleArr(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function impLabel(lvl){
+  if (lvl === 3) return "Importance 3 (★★★)";
+  if (lvl === 2) return "Importance 2 (★★☆)";
+  return "Importance 1 (★☆☆)";
+}
+
+function runBatch(){
+  const b = st.batch;
+  if (!b) return home();
+  if (b.label === "All remaining" && b.instant) { b.instant = false; save(); }
+  if (b.pos >= b.ids.length) return finish();
+  const i = b.ids[b.pos];
+  const [text, opts, , exams, rep, imp] = QUESTIONS[i];
+  locked = false;
+  $("qnum").textContent = `Question ${i+1} · batch ${b.pos+1} of ${b.ids.length}`;
+
+  const flags = $("qflags");
+  flags.innerHTML = "";
+  const fImp = document.createElement("span");
+  fImp.className = "flag imp" + imp;
+  fImp.textContent = impLabel(imp);
+  flags.appendChild(fImp);
+  if (rep >= 2) {
+    const fRep = document.createElement("span");
+    fRep.className = "flag rep";
+    fRep.textContent = `Most Repeated (${rep}×)`;
+    flags.appendChild(fRep);
+  }
+  const hBtn = document.createElement("button");
+  hBtn.type = "button";
+  const renderHardBtn = () => {
+    const marked = isHard(i);
+    hBtn.className = "hard-btn" + (marked ? " active" : "");
+    hBtn.textContent = marked ? "★ Marked Hard" : "☆ Mark Hard";
+    hBtn.setAttribute("aria-pressed", String(marked));
+  };
+  renderHardBtn();
+  hBtn.onclick = () => { toggleHard(i); renderHardBtn(); };
+  flags.appendChild(hBtn);
+
+  $("qexams").innerHTML = "<b>Exam:</b> " + (exams && exams.length ? exams.join(" · ") : "Curated");
+  $("bar").style.width = (b.pos/b.ids.length*100) + "%";
+  $("qtext").textContent = text;
+  $("feedback").textContent = "";
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = b.pos === b.ids.length-1 ? "Finish" : "Next";
+  const order = opts.map((_,k)=>k);
+  if (st.shuffle) shuffleArr(order);
+  const box = $("opts"); box.innerHTML = "";
+  order.forEach(orig => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.textContent = opts[orig];
+    btn.onclick = () => choose(i, orig, btn);
+    box.appendChild(btn);
+  });
+  $("finishNowBtn").disabled = !(b.results && b.results.length > 0);
+  show("quiz");
+}
+
+function choose(i, orig, btn){
+  const correct = QUESTIONS[i][2];
+  const opts = QUESTIONS[i][1];
+  if (st.batch.instant) {
+    if (locked) return;
+    locked = true;
+    [...$("opts").children].forEach(b => b.disabled = true);
+    st.answers[i] = orig;
+    st.batch.results.push({ i, orig, ok: orig === correct });
+    save();
+    [...$("opts").children].forEach(b => { if (b.textContent === opts[correct]) b.classList.add("correct"); });
+    if (orig !== correct) btn.classList.add("wrong");
+    $("feedback").textContent = orig === correct ? "Correct!" : "Wrong. Correct answer: " + opts[correct];
+  } else {
+    [...$("opts").children].forEach(b => b.classList.remove("picked"));
+    btn.classList.add("picked");
+    st.answers[i] = orig;
+    const r = st.batch.results.find(x => x.i === i);
+    if (r) { r.orig = orig; r.ok = orig === correct; }
+    else st.batch.results.push({ i, orig, ok: orig === correct });
+    save();
+    $("feedback").textContent = "Saved. You can change it until you press Next. Answers are shown at the end of this batch.";
+  }
+  $("nextBtn").disabled = false;
+  $("finishNowBtn").disabled = false;
+}
+
+$("nextBtn").onclick = () => { st.batch.pos++; save(); runBatch(); };
+$("quitBtn").onclick = () => { save(); home(); };
+$("finishNowBtn").onclick = () => { if (st.batch && st.batch.results && st.batch.results.length) finish(); };
+
+function finish(){
+  const b = st.batch;
+  if (!b) return home();
+  const total = b.results.length;
+  const correct = b.results.filter(r => r.ok).length;
+  if (total) st.history.push({ date: new Date().toLocaleDateString(), total, correct, label: b.label || "" });
+  st.batch = null;
+  save();
+  $("scoreText").textContent = `${correct} / ${total}`;
+  const bpct = total ? Math.round(correct/total*100) : 0;
+  $("scoreSub").textContent = total ? bpct + "% correct" : "Nothing answered";
+  $("scoreMsg").textContent = total ? msgFor(bpct) : "";
+  const rl = $("reviewList"); rl.innerHTML = "";
+  if (total) {
+    const h = document.createElement("p");
+    h.className = "muted";
+    h.style.fontWeight = "600";
+    h.style.marginBottom = "8px";
+    h.textContent = `Answers & Review (${total} questions):`;
+    rl.appendChild(h);
+    b.results.forEach(r => {
+      const [text, opts, ans, exams, rep, imp, expl] = QUESTIONS[r.i];
+      const d = document.createElement("div"); d.className = "review";
+      const t = document.createElement("div");
+      t.style.fontWeight = "600";
+      t.textContent = (r.i+1) + ". " + text;
+      d.appendChild(t);
+
+      const meta = document.createElement("div");
+      meta.style.marginTop = "4px";
+      meta.style.display = "flex";
+      meta.style.flexWrap = "wrap";
+      meta.style.alignItems = "center";
+      meta.style.justifyContent = "space-between";
+      meta.style.gap = "8px";
+      meta.className = "muted";
+      const metaText = document.createElement("span");
+      metaText.textContent = `${impLabel(imp)}${rep >= 2 ? ` · Most Repeated (${rep}×)` : ""} · Exam: ${exams.join(" · ")}`;
+      meta.appendChild(metaText);
+      const rHardBtn = document.createElement("button");
+      rHardBtn.type = "button";
+      const syncReviewHard = () => {
+        const marked = isHard(r.i);
+        rHardBtn.className = "hard-btn" + (marked ? " active" : "");
+        rHardBtn.textContent = marked ? "★ Marked Hard" : "☆ Mark Hard";
+        rHardBtn.setAttribute("aria-pressed", String(marked));
+      };
+      syncReviewHard();
+      rHardBtn.onclick = () => { toggleHard(r.i); syncReviewHard(); };
+      meta.appendChild(rHardBtn);
+      d.appendChild(meta);
+
+      const y = document.createElement("div");
+      y.style.marginTop = "4px";
+      y.style.color = r.ok ? "var(--ok)" : "var(--bad)";
+      y.textContent = "Your answer: " + (opts[r.orig] ?? "—") + (r.ok ? " ✓" : " ✗");
+      d.appendChild(y);
+      const c = document.createElement("div");
+      c.style.marginTop = "2px";
+      c.style.color = "var(--ok)";
+      c.textContent = "Correct answer: " + (opts[ans] ?? "—");
+      d.appendChild(c);
+      if (expl) {
+        const ex = document.createElement("div");
+        ex.style.marginTop = "4px";
+        ex.className = "muted";
+        ex.textContent = "Note: " + expl;
+        d.appendChild(ex);
+      }
+      rl.appendChild(d);
+    });
+  }
+  show("result");
+  try { window.scrollTo(0, 0); } catch(e) {}
+}
+
+$("batchBtn").onclick = () => {
+  const n = Math.max(1, parseInt($("batchN").value, 10) || 30);
+  startBatch(orderIds(remaining()).slice(0, n), `Batch ${n}`, false);
+};
+$("allBtn").onclick = () => startBatch(orderIds(remaining()), "All remaining", false);
+$("wrongBtn").onclick = () => startBatch(orderIds(wrongIdx()), "Wrong answers", false);
+$("imp3Btn").onclick = () => startBatch(orderIds(imp3Idx()), "Importance 3", false);
+$("repBtn").onclick = () => startBatch(orderIds(repIdx()), "Most Repeated", false);
+$("hardBtn").onclick = () => startBatch(orderIds(hardIdx()), "Hard questions", false);
+$("contBtn").onclick = () => {
+  if (st.batch) return runBatch();
+  const n = Math.max(1, parseInt($("batchN").value, 10) || 30);
+  startBatch(orderIds(remaining()).slice(0, n), `Batch ${n}`, false);
+};
+$("shuffleOpt").onchange = e => { st.shuffle = e.target.checked; save(); };
+$("shuffleQ").onchange = e => { st.shuffleQ = e.target.checked; save(); };
+function orderIds(ids){ return st.shuffleQ ? shuffleArr(ids.slice()) : ids; }
+let resetArmed = false;
+let resetTimer = null;
+$("resetBtn").onclick = () => {
+  const btn = $("resetBtn");
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = "Tap again to erase everything";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = "Reset everything"; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  st = { answers:{}, hard:{}, batch:null, history:[], shuffle: st.shuffle, shuffleQ: st.shuffleQ };
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  save();
+  btn.textContent = "Reset everything";
+  home();
+  $("contNote").textContent = "All progress erased. Starting fresh from question 1.";
+};
+$("homeBtn").onclick = () => home();
+
+home();
+if (allIdx().some(i => st.answers[i] !== undefined)) {
+  const a = allIdx().filter(i => st.answers[i] !== undefined).length;
+  const c = allIdx().filter(isCorrect).length;
+  showMsg(Math.round(c/a*100), "Overall progress");
+}
+
+(function initAndroidGestures(){
+  const indicator = $("edgeBack");
+  let active = false, edge = "left", startX = 0, startY = 0, progress = 0;
+
+  document.addEventListener("pointerup", () => {
+    try { window.parent.postMessage({ type: "QUIZ_ENSURE_FULLSCREEN" }, "*"); } catch(e) {}
+  }, { passive: true });
+
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { active = false; return; }
+    const t = e.touches[0];
+    const w = window.innerWidth;
+    if (t.clientX <= 36) {
+      active = true; edge = "left"; startX = t.clientX; startY = t.clientY; progress = 0;
+    } else if (t.clientX >= w - 36) {
+      active = true; edge = "right"; startX = t.clientX; startY = t.clientY; progress = 0;
+    } else {
+      active = false;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (!active || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) {
+      active = false;
+      indicator.style.opacity = "0";
+      return;
+    }
+    progress = edge === "left" ? dx : -dx;
+    if (progress > 14) {
+      const clamped = Math.min(progress, 90);
+      indicator.textContent = edge === "left" ? "‹" : "›";
+      indicator.style.left = edge === "left" ? Math.min(18, clamped * 0.25) + "px" : "auto";
+      indicator.style.right = edge === "right" ? Math.min(18, clamped * 0.25) + "px" : "auto";
+      indicator.style.transform = "translateY(-50%) scale(" + (0.85 + Math.min(0.2, clamped / 350)) + ")";
+      indicator.style.opacity = String(Math.min(1, progress / 65));
+      indicator.classList.toggle("ready", progress >= 65);
+    } else {
+      indicator.style.opacity = "0";
+    }
+  }, { passive: true });
+
+  function endGesture() {
+    if (active && progress >= 65) {
+      try { window.parent.postMessage({ type: "QUIZ_BACK" }, "*"); } catch(e) {}
+    }
+    active = false;
+    progress = 0;
+    indicator.style.opacity = "0";
+    indicator.classList.remove("ready");
+  }
+  document.addEventListener("touchend", endGesture, { passive: true });
+  document.addEventListener("touchcancel", endGesture, { passive: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Study All in 1</title>
+    <meta
+      name="description"
+      content="Mobile-first study app featuring English, Bangla, and Math lectures, textbooks, and interactive offline quizzes."
+    />
+    <meta property="og:title" content="Study All in 1" />
+    <meta
+      property="og:description"
+      content="Mobile-first study app featuring English, Bangla, and Math lectures, textbooks, and interactive offline quizzes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0099FF" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Study All in 1" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#f5f6fa] text-slate-900 antialiased dark:bg-[#111318] dark:text-slate-100">
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('eng2nd_theme_mode') || 'system';
+          var useDark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', useDark);
+          var rawUi = localStorage.getItem('eng2nd_ui_mode');
+          var ui = rawUi === 'studio' || rawUi === 'ps5' ? rawUi : 'classic';
+          document.documentElement.setAttribute('data-ui', ui);
+        } catch (e) {}
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

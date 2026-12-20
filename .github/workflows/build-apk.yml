@@ -1,0 +1,120 @@
+name: Build Universal Offline Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies and build offline web bundle
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+          rm -f dist/*.zip dist/download.html
+
+      - name: Create Capacitor Android project and configure universal device support
+        run: |
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+          python3 -c '
+          import os, re, shutil
+
+          # Copy app icons into all Android mipmap densities
+          res = "android/app/src/main/res"
+          for root, _, files in os.walk(res):
+              for f in files:
+                  if f in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                      src = "public/pwa-512x512.png" if "xxxhdpi" in root or "xxhdpi" in root else "public/pwa-192x192.png"
+                      if os.path.exists(src):
+                          shutil.copyfile(src, os.path.join(root, f))
+
+          # Patch AndroidManifest.xml for all screen sizes, orientations, tablets, foldables & Chromebooks
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              manifest = f.read()
+
+          supports = (
+              "    <supports-screens\n"
+              "        android:smallScreens=\"true\"\n"
+              "        android:normalScreens=\"true\"\n"
+              "        android:largeScreens=\"true\"\n"
+              "        android:xlargeScreens=\"true\"\n"
+              "        android:anyDensity=\"true\" />\n"
+          )
+          if "<supports-screens" not in manifest:
+              manifest = manifest.replace("<application", supports + "\n    <application", 1)
+
+          if "android:resizeableActivity" not in manifest:
+              manifest = manifest.replace("<application", "<application\n        android:resizeableActivity=\"true\"", 1)
+
+          if "android:usesCleartextTraffic" not in manifest:
+              manifest = manifest.replace("<application", "<application\n        android:usesCleartextTraffic=\"true\"", 1)
+
+          manifest = re.sub(r"android:screenOrientation=\"[^\"]+\"", "android:screenOrientation=\"unspecified\"", manifest)
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(manifest)
+
+          # Ensure universal APK (no ABI split; include 32-bit/64-bit ARM & x86)
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              gradle = f.read()
+
+          if "abiFilters" not in gradle:
+              gradle = gradle.replace(
+                  "defaultConfig {",
+                  "defaultConfig {\n        ndk {\n            abiFilters \"armeabi-v7a\", \"arm64-v8a\", \"x86\", \"x86_64\"\n        }",
+                  1,
+              )
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(gradle)
+          '
+          npx cap sync android
+
+      - name: Build and Sign Universal Release APK (v1 + v2 + v3)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          cd ..
+          keytool -genkeypair -v -keystore release.keystore -alias studyportal \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass studyportal123 -keypass studyportal123 \
+            -dname "CN=StudyAllIn1,O=StudyAllIn1,C=BD"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -f -p 4 \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release.keystore \
+            --ks-pass pass:studyportal123 \
+            --key-pass pass:studyportal123 \
+            --ks-key-alias studyportal \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out Study-All-in-1-Universal.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose Study-All-in-1-Universal.apk
+
+      - name: Upload Universal APK Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: Study-All-in-1-APK
+          path: Study-All-in-1-Universal.apk

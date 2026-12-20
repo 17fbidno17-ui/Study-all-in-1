@@ -1,0 +1,8 @@
+{
+  "name": "English 2nd Paper Prep",
+  "description": "Mobile-first study app for English 2nd Paper featuring interactive Preposition and Sentence Transformation quizzes with offline support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

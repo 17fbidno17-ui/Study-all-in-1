@@ -1,0 +1,1304 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    margin: 0;
+  }
+
+  @supports not (height: 100dvh) {
+    .h-dvh {
+      height: 100vh !important;
+    }
+    .min-h-dvh {
+      min-height: 100vh !important;
+    }
+  }
+
+  body {
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-bangla-book {
+  font-family: 'SolaimanLipi', 'Kalpurush', 'Noto Serif Bengali', 'Noto Sans Bengali', 'Nikosh', serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   UI 2: Atelier Studio (Swiss Editorial Workbench & Carbon Blueprint)
+   Strictly scoped under [data-ui="studio"] so Classic Explorer stays 100% pure
+   ========================================================================== */
+
+[data-ui="studio"] {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-mono-studio: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-ui="studio"] body,
+[data-ui="studio"] .studio-canvas {
+  background-color: #f3f1eb;
+  background-image:
+    linear-gradient(to right, rgba(28, 35, 33, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 35, 33, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #161b19;
+}
+
+[data-ui="studio"].dark body,
+[data-ui="studio"].dark .studio-canvas {
+  background-color: #0b0f12;
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #edf2f0;
+}
+
+[data-ui="studio"] .font-studio-mono {
+  font-family: var(--font-mono-studio);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ui="studio"] .studio-surface {
+  background-color: #fffefb;
+  border: 1px solid #d8d3c8;
+  box-shadow: 0 1px 0 rgba(22, 27, 25, 0.06);
+}
+
+[data-ui="studio"].dark .studio-surface {
+  background-color: #12181d;
+  border: 1px solid #24303a;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+[data-ui="studio"] .studio-tactile-card {
+  background-color: #fffefb;
+  border: 1.5px solid #1e2623;
+  box-shadow: 3px 3px 0 #1e2623;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-ui="studio"] .studio-tactile-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #047857;
+}
+
+[data-ui="studio"].dark .studio-tactile-card {
+  background-color: #131a20;
+  border: 1.5px solid #2e3d49;
+  box-shadow: 3px 3px 0 #06090b;
+}
+
+[data-ui="studio"].dark .studio-tactile-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #10b981;
+}
+
+/* Studio accent harmonization for shared deep viewers */
+[data-ui="studio"] main .bg-\[\#0099FF\] {
+  background-color: #047857;
+}
+
+[data-ui="studio"].dark main .bg-\[\#0099FF\] {
+  background-color: #059669;
+}
+
+[data-ui="studio"] main .from-\[\#0099FF\].to-\[\#12B7F5\] {
+  --tw-gradient-from: #047857;
+  --tw-gradient-to: #0d9488;
+}
+
+[data-ui="studio"].dark main .from-\[\#0099FF\].to-\[\#12B7F5\] {
+  --tw-gradient-from: #059669;
+  --tw-gradient-to: #0f766e;
+}
+
+@keyframes studio-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-ui="studio"] .studio-animate-in {
+  animation: studio-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   UI 3: PS5 Horizon (PlayStation 5 Inspired Sliding Console Interface)
+   ========================================================================== */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+[data-ui="ps5"] body {
+  background-color: #ecf1f8;
+  color: #0b1220;
+}
+
+[data-ui="ps5"].dark body {
+  background-color: #050811;
+  color: #f3f6fc;
+}
+
+[data-ui="ps5"] .ps5-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+[data-ui="ps5"].dark .ps5-glass {
+  background: rgba(15, 22, 38, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+[data-ui="ps5"] .ps5-tile-active {
+  box-shadow:
+    0 0 0 2.5px #ffffff,
+    0 0 0 5px #0070d1,
+    0 18px 38px -10px rgba(0, 112, 209, 0.55);
+}
+
+[data-ui="ps5"].dark .ps5-tile-active {
+  box-shadow:
+    0 0 0 2.5px #ffffff,
+    0 0 0 5px #00a2ff,
+    0 22px 44px -10px rgba(0, 162, 255, 0.55);
+}
+
+@keyframes ps5-hero-fade {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+[data-ui="ps5"] .ps5-hero-enter {
+  animation: ps5-hero-fade 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ps5-float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg);
+  }
+}
+
+[data-ui="ps5"] .ps5-float-symbol {
+  animation: ps5-float-slow 9s ease-in-out infinite;
+}
+
+[data-ui="ps5"] main .bg-\[\#0099FF\] {
+  background-color: #0070d1;
+}
+
+[data-ui="ps5"] main .from-\[\#0099FF\].to-\[\#12B7F5\] {
+  --tw-gradient-from: #0070d1;
+  --tw-gradient-to: #00a2ff;
+}
+
+/* Extend PS5 Horizon console layout & frosted glass inside every deep viewer & sub-view */
+[data-ui="ps5"] .fixed.inset-0.bg-\[\#f5f6fa\],
+[data-ui="ps5"] .fixed.inset-0.bg-\[\#eef0f5\],
+[data-ui="ps5"] .min-h-screen.bg-\[\#f5f6fa\] {
+  background-color: #ecf1f8;
+  background-image:
+    radial-gradient(circle at 88% 8%, rgba(0, 112, 209, 0.16), transparent 46%),
+    radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.14), transparent 44%);
+}
+
+[data-ui="ps5"].dark .fixed.inset-0.dark\:bg-\[\#111318\],
+[data-ui="ps5"].dark .min-h-screen.dark\:bg-\[\#111318\] {
+  background-color: #050811;
+  background-image:
+    radial-gradient(circle at 88% 8%, rgba(0, 140, 255, 0.24), transparent 48%),
+    radial-gradient(circle at 10% 90%, rgba(0, 112, 209, 0.16), transparent 44%);
+}
+
+/* PS5 Frosted Glass Header Chrome inside all deep viewers & P2A subject view */
+[data-ui="ps5"] .fixed.inset-0 > header,
+[data-ui="ps5"] header.sticky {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 28px -18px rgba(0, 112, 209, 0.25);
+}
+
+[data-ui="ps5"].dark .fixed.inset-0 > header,
+[data-ui="ps5"].dark header.sticky {
+  background: rgba(9, 14, 28, 0.76);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px -18px rgba(0, 162, 255, 0.35);
+}
+
+[data-ui="ps5"] .fixed.inset-0 > header button,
+[data-ui="ps5"] header.sticky button {
+  border-radius: 9999px;
+}
+
+/* PS5 Slide Entrance on Deep Viewer Content */
+[data-ui="ps5"] .fixed.inset-0 > .flex-1.overflow-y-auto > *,
+[data-ui="ps5"] .min-h-screen > .mx-auto {
+  animation: ps5-hero-fade 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* PS5 Frosted Glass Cards, Articles, Toolbars & Search Inputs across ALL inside screens */
+[data-ui="ps5"] .bg-white.rounded-2xl,
+[data-ui="ps5"] .bg-white.rounded-xl,
+[data-ui="ps5"] .bg-white[role="tablist"],
+[data-ui="ps5"] input.bg-white,
+[data-ui="ps5"] article.bg-white {
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.18);
+}
+
+[data-ui="ps5"].dark .dark\:bg-\[\#1b1e24\].rounded-2xl,
+[data-ui="ps5"].dark .dark\:bg-\[\#1b1e24\].rounded-xl,
+[data-ui="ps5"].dark .dark\:bg-\[\#1b1e24\][role="tablist"],
+[data-ui="ps5"].dark input.dark\:bg-\[\#1b1e24\],
+[data-ui="ps5"].dark article.dark\:bg-\[\#1b1e24\],
+[data-ui="ps5"].dark article.dark\:bg-\[\#181b22\] {
+  background-color: rgba(15, 22, 38, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 16px 38px -18px rgba(0, 0, 0, 0.68);
+}
+
+/* Nested Sub-surfaces & Option Buttons inside PS5 cards */
+[data-ui="ps5"] .rounded-xl .bg-\[\#f5f6fa\],
+[data-ui="ps5"] .rounded-2xl .bg-\[\#f5f6fa\],
+[data-ui="ps5"] .rounded-3xl .bg-\[\#f5f6fa\],
+[data-ui="ps5"] .rounded-2xl .rounded-\[10px\].bg-\[\#f5f6fa\] {
+  background-color: rgba(236, 241, 248, 0.84);
+}
+
+[data-ui="ps5"].dark .rounded-xl .dark\:bg-\[\#111318\],
+[data-ui="ps5"].dark .rounded-2xl .dark\:bg-\[\#111318\],
+[data-ui="ps5"].dark .rounded-3xl .dark\:bg-\[\#111318\],
+[data-ui="ps5"].dark .rounded-2xl .rounded-\[10px\].dark\:bg-\[\#111318\] {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+/* NativeQuizViewer option tiles & action pills in PS5 mode */
+[data-ui="ps5"] .fixed.inset-0 .rounded-\[10px\] {
+  border-radius: 0.9rem;
+}
+
+[data-ui="ps5"] .fixed.inset-0 button.min-h-\[44px\].rounded-\[10px\] {
+  border-radius: 9999px;
+}
+
+/* PS5 Cobalt & Horizontal Sliding Pill Tablists across inside views */
+[data-ui="ps5"] [role="tablist"] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-radius: 9999px;
+  padding: 0.25rem;
+}
+
+[data-ui="ps5"] [role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
+
+[data-ui="ps5"] [role="tablist"] > [role="tab"] {
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+[data-ui="ps5"] .bg-\[\#0099FF\] {
+  background-color: #0070d1;
+}
+
+[data-ui="ps5"].dark .dark\:bg-\[\#0ea5e9\] {
+  background-color: #00a2ff;
+}
+
+[data-ui="ps5"] .text-\[\#0099FF\] {
+  color: #0070d1;
+}
+
+[data-ui="ps5"].dark .dark\:text-\[\#38BDF8\] {
+  color: #38bdf8;
+}
+
+[data-ui="ps5"] .fixed.inset-0 iframe {
+  background-color: transparent;
+}
+
+/* ==========================================================================
+   UI 4: Aura Glass (Sense-Inspired Liquid Glass & Ethereal Pastel Aurora)
+   Injects liquid glass refraction across every view, card, modal & viewer
+   ========================================================================== */
+
+[data-ui="aura"] {
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --aura-accent: #f1724d;
+  --aura-accent-blue: #007aff;
+  --aura-glass-bg: rgba(255, 255, 255, 0.54);
+  --aura-glass-bg-strong: rgba(255, 255, 255, 0.74);
+  --aura-glass-border: rgba(255, 255, 255, 0.86);
+  --aura-glass-rim: rgba(255, 255, 255, 0.96);
+  --aura-shadow: 0 14px 40px -16px rgba(96, 68, 128, 0.16), 0 2px 10px -2px rgba(96, 68, 128, 0.06);
+  --aura-ink: #1e1d26;
+  --aura-muted: #5d5b6c;
+}
+
+[data-ui="aura"].dark {
+  --aura-accent: #ff8c66;
+  --aura-accent-blue: #38bdf8;
+  --aura-glass-bg: rgba(22, 24, 38, 0.52);
+  --aura-glass-bg-strong: rgba(30, 33, 52, 0.72);
+  --aura-glass-border: rgba(255, 255, 255, 0.16);
+  --aura-glass-rim: rgba(255, 255, 255, 0.28);
+  --aura-shadow: 0 18px 46px -18px rgba(0, 0, 0, 0.62), 0 2px 12px -2px rgba(0, 0, 0, 0.35);
+  --aura-ink: #f4f2f8;
+  --aura-muted: #b0acc2;
+}
+
+[data-ui="aura"] body {
+  background-color: #efecf1;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 14% 92%, rgba(250, 178, 148, 0.56), transparent 62%),
+    radial-gradient(ellipse 64% 56% at 88% 96%, rgba(196, 154, 242, 0.52), transparent 60%),
+    radial-gradient(ellipse 52% 48% at 48% 12%, rgba(255, 255, 255, 0.72), transparent 66%),
+    radial-gradient(ellipse 46% 42% at 86% 24%, rgba(212, 224, 248, 0.45), transparent 64%);
+  background-attachment: fixed;
+  color: var(--aura-ink);
+}
+
+[data-ui="aura"].dark body {
+  background-color: #0e0f18;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 14% 92%, rgba(194, 96, 78, 0.28), transparent 62%),
+    radial-gradient(ellipse 64% 56% at 88% 96%, rgba(114, 72, 186, 0.34), transparent 60%),
+    radial-gradient(ellipse 55% 48% at 50% 8%, rgba(44, 62, 118, 0.32), transparent 66%),
+    radial-gradient(ellipse 46% 42% at 86% 24%, rgba(42, 110, 128, 0.22), transparent 64%);
+  background-attachment: fixed;
+  color: var(--aura-ink);
+}
+
+@keyframes aura-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(26px, -22px, 0) scale(1.09) rotate(4deg);
+  }
+  66% {
+    transform: translate3d(-18px, 16px, 0) scale(0.96) rotate(-3deg);
+  }
+}
+
+[data-ui="aura"] .aura-aurora-blob {
+  animation: aura-drift 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes aura-enter {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+[data-ui="aura"] .aura-enter {
+  animation: aura-enter 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Liquid Glass Optical Sheen & Flowing Pigment Animations */
+@keyframes aura-liquid-sheen {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  42% {
+    transform: translate3d(220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aura-wash-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes aura-orb-breathe {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow:
+      inset 0 2px 6px rgba(255, 255, 255, 0.85),
+      inset 0 -6px 14px rgba(164, 72, 110, 0.38),
+      0 14px 28px -10px rgba(235, 116, 110, 0.55);
+  }
+  50% {
+    transform: scale(1.06) rotate(8deg);
+    box-shadow:
+      inset 0 3px 8px rgba(255, 255, 255, 0.95),
+      inset 0 -8px 18px rgba(182, 84, 152, 0.45),
+      0 20px 38px -8px rgba(235, 116, 148, 0.68);
+  }
+}
+
+@keyframes aura-dock-glint {
+  0%, 100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+/* Core Liquid Glass Materials */
+[data-ui="aura"] .aura-glass {
+  position: relative;
+  overflow: hidden;
+  background: var(--aura-glass-bg);
+  backdrop-filter: blur(30px) saturate(185%);
+  -webkit-backdrop-filter: blur(30px) saturate(185%);
+  border: 1.5px solid var(--aura-glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--aura-glass-rim),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    var(--aura-shadow);
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease,
+    background-color 260ms ease;
+}
+
+[data-ui="aura"] .aura-glass:active {
+  transform: scale(0.975);
+}
+
+[data-ui="aura"] .aura-glass-strong {
+  position: relative;
+  overflow: hidden;
+  background: var(--aura-glass-bg-strong);
+  backdrop-filter: blur(34px) saturate(195%);
+  -webkit-backdrop-filter: blur(34px) saturate(195%);
+  border: 1.5px solid var(--aura-glass-border);
+  box-shadow:
+    inset 0 1.5px 0 var(--aura-glass-rim),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    var(--aura-shadow);
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+[data-ui="aura"] .aura-glass-strong:active {
+  transform: scale(0.955);
+}
+
+/* Flowing Liquid Specular Ribbon for featured glass elements */
+[data-ui="aura"] .aura-liquid-shimmer::before,
+[data-ui="aura"] .aura-media-frame::before {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(255, 255, 255, 0.68) 52%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+  transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  animation: aura-liquid-sheen 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+[data-ui="aura"].dark .aura-liquid-shimmer::before,
+[data-ui="aura"].dark .aura-media-frame::before {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.16) 48%,
+    rgba(255, 255, 255, 0.3) 52%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+[data-ui="aura"] .aura-liquid-delay-1::before { animation-delay: 0.9s; }
+[data-ui="aura"] .aura-liquid-delay-2::before { animation-delay: 2.2s; }
+[data-ui="aura"] .aura-liquid-delay-3::before { animation-delay: 3.5s; }
+[data-ui="aura"] .aura-liquid-delay-4::before { animation-delay: 4.8s; }
+[data-ui="aura"] .aura-liquid-delay-5::before { animation-delay: 6.1s; }
+
+/* Immediate specular flash on hover */
+[data-ui="aura"] .aura-media-frame:hover::before,
+[data-ui="aura"] .aura-liquid-shimmer:hover::before {
+  animation: aura-liquid-sheen 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+[data-ui="aura"] .aura-glass-dock {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(244, 242, 252, 0.52) 50%,
+    rgba(255, 250, 248, 0.72) 100%
+  );
+  background-size: 200% 200%;
+  animation: aura-dock-glint 10s ease-in-out infinite;
+  backdrop-filter: blur(36px) saturate(195%);
+  -webkit-backdrop-filter: blur(36px) saturate(195%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 3px rgba(130, 120, 160, 0.14),
+    0 18px 42px -12px rgba(56, 42, 92, 0.24);
+}
+
+[data-ui="aura"].dark .aura-glass-dock {
+  background: linear-gradient(
+    135deg,
+    rgba(42, 46, 72, 0.78) 0%,
+    rgba(18, 20, 34, 0.58) 50%,
+    rgba(38, 30, 56, 0.74) 100%
+  );
+  background-size: 200% 200%;
+  animation: aura-dock-glint 10s ease-in-out infinite;
+  backdrop-filter: blur(36px) saturate(195%);
+  -webkit-backdrop-filter: blur(36px) saturate(195%);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.38),
+    0 22px 50px -14px rgba(0, 0, 0, 0.72);
+}
+
+[data-ui="aura"] .aura-liquid-pill-active {
+  background: linear-gradient(145deg, #2b94ff 0%, #0066e6 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.62),
+    0 8px 22px -6px rgba(0, 112, 240, 0.55);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Signature Iridescent Coral-Pearl Orb (Sense UI centerpiece) */
+.aura-orb {
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 232, 224, 0.45) 26%, transparent 55%),
+    radial-gradient(circle at 72% 78%, rgba(212, 134, 248, 0.85) 0%, transparent 58%),
+    radial-gradient(circle at 38% 68%, rgba(255, 138, 102, 0.96) 0%, #ec8478 52%, #c992c8 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.82),
+    inset 0 -6px 14px rgba(164, 72, 110, 0.38),
+    0 14px 28px -10px rgba(235, 116, 110, 0.55);
+  animation: aura-orb-breathe 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Subtle Dotted Micro-Texture Card Surface */
+[data-ui="aura"] .aura-dot-grid {
+  background-image: radial-gradient(rgba(120, 110, 138, 0.16) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+[data-ui="aura"].dark .aura-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Silky Painted Pastel Aurora Media Card Washes (animated liquid pigment) */
+.aura-wash-english {
+  background:
+    radial-gradient(ellipse 80% 70% at 18% 22%, rgba(167, 139, 250, 0.72), transparent 62%),
+    radial-gradient(ellipse 75% 70% at 82% 30%, rgba(244, 114, 182, 0.68), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 45% 88%, rgba(255, 224, 238, 0.92), transparent 65%),
+    linear-gradient(135deg, #c4b5fd 0%, #f5b4d6 48%, #ffe4ec 100%);
+  background-size: 145% 145%;
+  animation: aura-wash-flow 12s ease-in-out infinite;
+}
+
+.aura-wash-bangla {
+  background:
+    radial-gradient(ellipse 78% 72% at 20% 25%, rgba(253, 186, 116, 0.75), transparent 60%),
+    radial-gradient(ellipse 72% 72% at 78% 58%, rgba(110, 231, 183, 0.78), transparent 58%),
+    radial-gradient(ellipse 68% 60% at 40% 90%, rgba(254, 243, 199, 0.95), transparent 62%),
+    linear-gradient(130deg, #fdba74 0%, #a7f3d0 55%, #ecfdf5 100%);
+  background-size: 145% 145%;
+  animation: aura-wash-flow 14s ease-in-out infinite 1.2s;
+}
+
+.aura-wash-math {
+  background:
+    radial-gradient(ellipse 75% 70% at 22% 32%, rgba(96, 165, 250, 0.78), transparent 60%),
+    radial-gradient(ellipse 72% 72% at 78% 25%, rgba(251, 146, 60, 0.56), transparent 58%),
+    radial-gradient(ellipse 75% 60% at 62% 86%, rgba(196, 181, 253, 0.85), transparent 62%),
+    linear-gradient(135deg, #93c5fd 0%, #c4b5fd 52%, #fde2d2 100%);
+  background-size: 145% 145%;
+  animation: aura-wash-flow 13s ease-in-out infinite 2.4s;
+}
+
+.aura-wash-mental {
+  background:
+    radial-gradient(ellipse 78% 68% at 28% 35%, rgba(167, 214, 184, 0.82), transparent 62%),
+    radial-gradient(ellipse 72% 70% at 84% 72%, rgba(253, 212, 164, 0.76), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 50% 10%, rgba(255, 249, 235, 0.92), transparent 64%),
+    linear-gradient(140deg, #dcece0 0%, #f9e6cf 58%, #f8f5ef 100%);
+  background-size: 145% 145%;
+  animation: aura-wash-flow 15s ease-in-out infinite 0.7s;
+}
+
+.aura-wash-p2a {
+  background:
+    radial-gradient(ellipse 76% 70% at 50% 35%, rgba(251, 191, 36, 0.85), transparent 58%),
+    radial-gradient(ellipse 74% 68% at 22% 78%, rgba(244, 114, 182, 0.65), transparent 60%),
+    radial-gradient(ellipse 70% 65% at 82% 24%, rgba(165, 180, 252, 0.72), transparent 58%),
+    linear-gradient(140deg, #fcd34d 0%, #f9a8d4 52%, #c7d2fe 100%);
+  background-size: 145% 145%;
+  animation: aura-wash-flow 11.5s ease-in-out infinite 3.1s;
+}
+
+.aura-media-frame {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    0 16px 38px -18px rgba(84, 62, 114, 0.28);
+  transition:
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.aura-media-frame:hover {
+  transform: translate3d(0, -4px, 0) scale(1.018);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    0 26px 52px -18px rgba(84, 62, 114, 0.36);
+}
+
+.aura-media-frame:active {
+  transform: translate3d(0, -1px, 0) scale(0.975);
+}
+
+[data-ui="aura"].dark .aura-media-frame {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.32),
+    0 18px 42px -18px rgba(0, 0, 0, 0.72);
+}
+
+/* ==========================================================================
+   GLOBAL LIQUID GLASS INJECTION INTO EVERY SUB-VIEW, VIEWER, MODAL & CARD
+   Ensures zero similarity to Classic / Studio / PS5 across the entire app
+   ========================================================================== */
+
+[data-ui="aura"] .fixed.inset-0.bg-\[\#f5f6fa\],
+[data-ui="aura"] .fixed.inset-0.bg-\[\#eef0f5\],
+[data-ui="aura"] .min-h-screen.bg-\[\#f5f6fa\] {
+  background-color: #efecf1;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 14% 92%, rgba(250, 178, 148, 0.56), transparent 62%),
+    radial-gradient(ellipse 64% 56% at 88% 96%, rgba(196, 154, 242, 0.52), transparent 60%),
+    radial-gradient(ellipse 52% 48% at 48% 12%, rgba(255, 255, 255, 0.72), transparent 66%),
+    radial-gradient(ellipse 46% 42% at 86% 24%, rgba(212, 224, 248, 0.45), transparent 64%);
+  background-attachment: fixed;
+}
+
+[data-ui="aura"].dark .fixed.inset-0.dark\:bg-\[\#111318\],
+[data-ui="aura"].dark .min-h-screen.dark\:bg-\[\#111318\] {
+  background-color: #0e0f18;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 14% 92%, rgba(194, 96, 78, 0.28), transparent 62%),
+    radial-gradient(ellipse 64% 56% at 88% 96%, rgba(114, 72, 186, 0.34), transparent 60%),
+    radial-gradient(ellipse 55% 48% at 50% 8%, rgba(44, 62, 118, 0.32), transparent 66%),
+    radial-gradient(ellipse 46% 42% at 86% 24%, rgba(42, 110, 128, 0.22), transparent 64%);
+  background-attachment: fixed;
+}
+
+/* Liquid Glass Top Headers inside every deep viewer & P2A */
+[data-ui="aura"] .fixed.inset-0 > header,
+[data-ui="aura"] header.sticky {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 30px -20px rgba(96, 68, 128, 0.25);
+}
+
+[data-ui="aura"].dark .fixed.inset-0 > header,
+[data-ui="aura"].dark header.sticky {
+  background: rgba(22, 24, 38, 0.58);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.65);
+}
+
+[data-ui="aura"] .fixed.inset-0 > header button,
+[data-ui="aura"] header.sticky button {
+  border-radius: 9999px;
+}
+
+/* Smooth glass entrance on every inner screen */
+[data-ui="aura"] .fixed.inset-0 > .flex-1.overflow-y-auto > *,
+[data-ui="aura"] .min-h-screen > .mx-auto {
+  animation: aura-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Transform ALL cards, articles, callouts, search inputs, tablists & panels to Liquid Glass */
+[data-ui="aura"] .bg-white.rounded-2xl,
+[data-ui="aura"] .bg-white.rounded-xl,
+[data-ui="aura"] .bg-white.rounded-3xl,
+[data-ui="aura"] .bg-white[role="tablist"],
+[data-ui="aura"] input.bg-white,
+[data-ui="aura"] article.bg-white,
+[data-ui="aura"] .bg-\[\#fffefb\],
+[data-ui="aura"] .bg-\[\#f8fafc\] {
+  background-color: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 12px 34px -18px rgba(96, 68, 128, 0.18);
+}
+
+[data-ui="aura"].dark .dark\:bg-\[\#1b1e24\].rounded-2xl,
+[data-ui="aura"].dark .dark\:bg-\[\#1b1e24\].rounded-xl,
+[data-ui="aura"].dark .dark\:bg-\[\#1b1e24\].rounded-3xl,
+[data-ui="aura"].dark .dark\:bg-\[\#1b1e24\][role="tablist"],
+[data-ui="aura"].dark input.dark\:bg-\[\#1b1e24\],
+[data-ui="aura"].dark article.dark\:bg-\[\#1b1e24\],
+[data-ui="aura"].dark article.dark\:bg-\[\#181b22\],
+[data-ui="aura"].dark .dark\:bg-\[\#111318\].rounded-xl,
+[data-ui="aura"].dark .dark\:bg-\[\#111318\].rounded-lg {
+  background-color: rgba(24, 26, 42, 0.54);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 16px 40px -18px rgba(0, 0, 0, 0.68);
+}
+
+/* Soft glass elevation on rounded cards */
+[data-ui="aura"] .rounded-2xl {
+  border-radius: 1.6rem;
+}
+
+[data-ui="aura"] .rounded-xl {
+  border-radius: 1.1rem;
+}
+
+/* Nested sub-surfaces inside glass panels stay airy and translucent */
+[data-ui="aura"] .rounded-2xl .bg-\[\#f5f6fa\],
+[data-ui="aura"] .rounded-xl .bg-\[\#f5f6fa\],
+[data-ui="aura"] .rounded-3xl .bg-\[\#f5f6fa\],
+[data-ui="aura"] .bg-slate-50,
+[data-ui="aura"] .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.44);
+}
+
+[data-ui="aura"].dark .rounded-2xl .dark\:bg-\[\#111318\],
+[data-ui="aura"].dark .rounded-xl .dark\:bg-\[\#111318\],
+[data-ui="aura"].dark .rounded-3xl .dark\:bg-\[\#111318\],
+[data-ui="aura"].dark .dark\:bg-\[\#151820\],
+[data-ui="aura"].dark .dark\:bg-\[\#262a34\] {
+  background-color: rgba(255, 255, 255, 0.065);
+}
+
+/* Floating Liquid Glass Pill Tablists across ALL inner viewers */
+[data-ui="aura"] [role="tablist"] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-radius: 9999px;
+  padding: 0.3rem;
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+
+[data-ui="aura"].dark [role="tablist"] {
+  background: rgba(26, 28, 46, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+[data-ui="aura"] [role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
+
+[data-ui="aura"] [role="tablist"] > [role="tab"] {
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+/* Search inputs become sleek frosted liquid capsules */
+[data-ui="aura"] input[type="search"] {
+  border-radius: 9999px;
+  border-width: 1.5px;
+}
+
+/* Native Quiz option tiles & buttons rounded & glossy */
+[data-ui="aura"] .fixed.inset-0 button.min-h-\[44px\],
+[data-ui="aura"] .fixed.inset-0 button.min-h-\[40px\] {
+  border-radius: 9999px;
+}
+
+/* Aura Accent Harmonization (warm coral-orange & sky-blue liquid glass accents) */
+[data-ui="aura"] .bg-\[\#0099FF\],
+[data-ui="aura"] main .bg-\[\#0099FF\] {
+  background: linear-gradient(135deg, #f1724d 0%, #e75c82 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 20px -8px rgba(235, 96, 118, 0.55);
+}
+
+[data-ui="aura"].dark .dark\:bg-\[\#0ea5e9\],
+[data-ui="aura"].dark main .bg-\[\#0099FF\] {
+  background: linear-gradient(135deg, #f5825e 0%, #d96492 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 24px -8px rgba(245, 130, 94, 0.45);
+}
+
+[data-ui="aura"] .text-\[\#0099FF\],
+[data-ui="aura"] .text-\[\#0077CC\] {
+  color: #d95b3d;
+}
+
+[data-ui="aura"].dark .dark\:text-\[\#38BDF8\] {
+  color: #ff9a7a;
+}
+
+[data-ui="aura"] .from-\[\#0099FF\].to-\[\#12B7F5\],
+[data-ui="aura"] main .from-\[\#0099FF\].to-\[\#12B7F5\] {
+  --tw-gradient-from: #f1724d;
+  --tw-gradient-to: #d978c4;
+}
+
+[data-ui="aura"] .fixed.inset-0 iframe {
+  background-color: transparent;
+}
+
+/* =====================================================================
+   NOKIA LUMIA / WINDOWS PHONE 8.1 METRO DESIGN SYSTEM
+   Authentic flat OLED black / crisp white, 0px corners, Live Tiles,
+   sweeping thin lowercase Panorama typography, circular App Bar icons
+   ===================================================================== */
+
+:root[data-ui="lumia"] {
+  --lumia-bg: #ffffff;
+  --lumia-surface: #f2f2f2;
+  --lumia-surface-alt: #e6e6e6;
+  --lumia-ink: #000000;
+  --lumia-muted: #5a5a5a;
+  --lumia-border: #d4d4d4;
+  --lumia-appbar: #e6e6e6;
+  --lumia-accent: #1ba1e2;
+  --lumia-accent-hover: #008ad1;
+}
+
+:root[data-ui="lumia"].dark {
+  --lumia-bg: #000000;
+  --lumia-surface: #141414;
+  --lumia-surface-alt: #1f1f1f;
+  --lumia-ink: #ffffff;
+  --lumia-muted: #9b9b9b;
+  --lumia-border: #2c2c2c;
+  --lumia-appbar: #1a1a1a;
+  --lumia-accent: #1ba1e2;
+  --lumia-accent-hover: #38bdf8;
+}
+
+[data-ui="lumia"],
+[data-ui="lumia"] body {
+  background-color: var(--lumia-bg) !important;
+  background-image: none !important;
+  color: var(--lumia-ink);
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Signature Windows Phone Sharp 0px Corners Everywhere
+   (Only authentic circular outlined App Bar icon buttons stay round) */
+[data-ui="lumia"] *:not(.lumia-appbar-btn):not(.lumia-keep-round) {
+  border-radius: 0px !important;
+}
+
+/* Strip shadows and glass blur globally in Lumia mode for true flat Metro purity */
+[data-ui="lumia"] *,
+[data-ui="lumia"] *::before,
+[data-ui="lumia"] *::after {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Lumia Live Tile Interaction: iconic 3D corner tilt on press */
+.lumia-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0px !important;
+  transform-origin: center center;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+  will-change: transform;
+}
+
+.lumia-tile:active {
+  transform: perspective(600px) rotateX(6deg) scale(0.955);
+  opacity: 0.92;
+}
+
+.lumia-tile:focus-visible {
+  outline: 2px solid var(--lumia-ink);
+  outline-offset: 2px;
+}
+
+.lumia-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%);
+  pointer-events: none;
+}
+
+/* =====================================================================
+   AUTHENTIC WINDOWS PHONE 8.1 3D LIVE TILE FLIP ENGINE
+   ===================================================================== */
+.lumia-flip-scene {
+  display: block;
+  position: relative;
+  perspective: 900px;
+  transform-origin: center center;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 0px !important;
+}
+
+.lumia-flip-scene:active {
+  transform: perspective(650px) rotateX(6deg) scale(0.95);
+}
+
+.lumia-flip-scene:focus-visible {
+  outline: 2px solid var(--lumia-ink);
+  outline-offset: 2px;
+}
+
+.lumia-flip-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.lumia-flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 0px !important;
+}
+
+.lumia-flip-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.lumia-flip-back {
+  transform: rotateX(180deg);
+}
+
+@keyframes lumiaLiveFlipX {
+  0%, 34% {
+    transform: rotateX(0deg);
+  }
+  49%, 80% {
+    transform: rotateX(180deg);
+  }
+  95%, 100% {
+    transform: rotateX(360deg);
+  }
+}
+
+.lumia-flip-auto {
+  animation: lumiaLiveFlipX var(--flip-dur, 9s) cubic-bezier(0.36, 0.04, 0.22, 1) var(--flip-delay, 0s) infinite;
+}
+
+.lumia-flip-scene:hover .lumia-flip-auto,
+.lumia-flip-scene:focus-visible .lumia-flip-auto {
+  animation-play-state: paused;
+}
+
+/* Windows Phone 3D Turnstile Screen Entrance */
+@keyframes lumiaTurnstileIn {
+  from {
+    opacity: 0;
+    transform: perspective(950px) rotateY(-24deg) translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(950px) rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes lumiaTileSwivelIn {
+  from {
+    opacity: 0;
+    transform: perspective(750px) rotateY(-38deg) translate3d(-12px, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(750px) rotateY(0deg) translate3d(0, 0, 0);
+  }
+}
+
+.lumia-enter {
+  transform-origin: left center;
+  animation: lumiaTurnstileIn 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumia-stagger {
+  transform-origin: left center;
+  animation: lumiaTileSwivelIn 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Accessibility: honor reduced motion across both Aura & Lumia */
+@media (prefers-reduced-motion: reduce) {
+  .lumia-flip-auto,
+  .lumia-enter,
+  .lumia-stagger,
+  [data-ui="aura"] .aura-aurora-blob,
+  [data-ui="aura"] .aura-enter,
+  [data-ui="aura"] .aura-orb,
+  [data-ui="aura"] .aura-glass-dock,
+  [data-ui="aura"] .aura-liquid-shimmer::before,
+  [data-ui="aura"] .aura-media-frame::before,
+  .aura-wash-english,
+  .aura-wash-bangla,
+  .aura-wash-math,
+  .aura-wash-mental,
+  .aura-wash-p2a {
+    animation: none !important;
+  }
+}
+
+/* Windows Phone Panorama / Pivot Typography */
+.lumia-panorama-title {
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  text-transform: lowercase;
+  font-size: clamp(2.9rem, 9.5vw, 4.75rem);
+}
+
+.lumia-pivot-tab {
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  text-transform: lowercase;
+  transition: color 140ms ease, opacity 140ms ease;
+}
+
+/* Authentic Windows Phone Circular Outlined Application Bar Buttons */
+.lumia-appbar-btn {
+  border-radius: 9999px !important;
+  border: 2px solid var(--lumia-ink);
+  transition: background-color 110ms ease, color 110ms ease, transform 110ms ease;
+}
+
+.lumia-appbar-btn:active {
+  background-color: var(--lumia-accent);
+  border-color: var(--lumia-accent);
+  color: #ffffff;
+  transform: scale(0.92);
+}
+
+/* Global Deep-Viewer Overrides (Lectures, Study, Core Rules, NativeQuiz, P2A, Progress, Dev) */
+[data-ui="lumia"] .fixed.inset-0,
+[data-ui="lumia"] .min-h-dvh {
+  background-color: var(--lumia-bg) !important;
+  background-image: none !important;
+}
+
+[data-ui="lumia"] .fixed.inset-0 > header,
+[data-ui="lumia"] header.sticky,
+[data-ui="lumia"] .sticky.top-0 {
+  background-color: var(--lumia-bg) !important;
+  border-bottom: 2px solid var(--lumia-border) !important;
+}
+
+[data-ui="lumia"] main .bg-white,
+[data-ui="lumia"] .fixed.inset-0 .bg-white,
+[data-ui="lumia"] main .bg-\[\#f5f6fa\],
+[data-ui="lumia"] .fixed.inset-0 .bg-\[\#f5f6fa\] {
+  background-color: var(--lumia-surface) !important;
+}
+
+[data-ui="lumia"].dark main .dark\:bg-\[\#1b1e24\],
+[data-ui="lumia"].dark .fixed.inset-0 .dark\:bg-\[\#1b1e24\],
+[data-ui="lumia"].dark main .dark\:bg-\[\#111318\],
+[data-ui="lumia"].dark .fixed.inset-0 .dark\:bg-\[\#111318\],
+[data-ui="lumia"].dark main .dark\:bg-\[\#262a34\],
+[data-ui="lumia"].dark .fixed.inset-0 .dark\:bg-\[\#262a34\] {
+  background-color: var(--lumia-surface) !important;
+}
+
+[data-ui="lumia"] main .border,
+[data-ui="lumia"] .fixed.inset-0 .border,
+[data-ui="lumia"] main .border-slate-200,
+[data-ui="lumia"] main .border-slate-200\/80,
+[data-ui="lumia"] .fixed.inset-0 .border-slate-200\/80 {
+  border-color: var(--lumia-border) !important;
+}
+
+[data-ui="lumia"] [role="tablist"] {
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid var(--lumia-border) !important;
+  padding: 0 !important;
+}
+
+[data-ui="lumia"] [role="tablist"] [aria-selected="true"] {
+  background-color: var(--lumia-accent) !important;
+  color: #ffffff !important;
+}
+
+[data-ui="lumia"] input,
+[data-ui="lumia"] select,
+[data-ui="lumia"] textarea {
+  border: 2px solid var(--lumia-border) !important;
+  background-color: var(--lumia-bg) !important;
+  color: var(--lumia-ink) !important;
+}
+
+[data-ui="lumia"] input:focus,
+[data-ui="lumia"] select:focus,
+[data-ui="lumia"] textarea:focus {
+  border-color: var(--lumia-accent) !important;
+  outline: none !important;
+}
+
+/* Harmonize primary accents to authentic Lumia Cyan */
+[data-ui="lumia"] .bg-\[\#0099FF\],
+[data-ui="lumia"] main .bg-\[\#0099FF\],
+[data-ui="lumia"] .fixed.inset-0 .bg-\[\#0099FF\] {
+  background-color: #1ba1e2 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+[data-ui="lumia"] .text-\[\#0099FF\],
+[data-ui="lumia"] .text-\[\#0077CC\] {
+  color: #1ba1e2 !important;
+}
+
+[data-ui="lumia"].dark .dark\:text-\[\#38BDF8\] {
+  color: #38bdf8 !important;
+}
+
+[data-ui="lumia"] .from-\[\#0099FF\].to-\[\#12B7F5\],
+[data-ui="lumia"] main .from-\[\#0099FF\].to-\[\#12B7F5\] {
+  --tw-gradient-from: #1ba1e2;
+  --tw-gradient-to: #0050ef;
+}
+
+[data-ui="lumia"] .fixed.inset-0 iframe {
+  background-color: var(--lumia-bg) !important;
+}
+
+
