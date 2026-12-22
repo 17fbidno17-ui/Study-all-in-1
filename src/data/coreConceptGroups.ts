@@ -333,6 +333,88 @@ const CONCEPT_DEFINITIONS: CoreConceptDefinition[] = [
     shortcutTip: '`The ... ing + of` = Verbal Noun · `following/regarding/concerning + NP` = Preposition.',
   },
 
+  // ======================== ENGLISH: NOUN, DETERMINER, ARTICLE & NUMBER ========================
+  {
+    id: 'en-ndan-noun-kinds',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: '5 Kinds of Noun & Collective vs Noun of Multitude',
+    coreRule:
+      '**Proper** (`Dhaka`), **Common** (`girl`, `the poor`), **Collective** (`jury, cattle, fleet` — undivided → Singular verb; divided / Noun of Multitude → Plural verb `were/their`), **Material** (`gold, mutton, paper` — substance vs made object = Common `ring, book`), **Abstract** (`honesty, childhood, music`).',
+    shortcutTip: 'Material object (`ring/table`) → Common · Material substance (`gold/wood`) → Material · Divided collective → Plural.',
+  },
+  {
+    id: 'en-ndan-pad-transform',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'PAD Noun Recognition Trick, Transformations & Compound Nouns',
+    coreRule:
+      '**PAD Formula**: Noun sits after **Preposition/Possessive**, **Adjective**, or **Determiner/Article** (`the warning of`, `a decided no`, `from above`, `the go of`). **Transformations**: `The/a + Proper/Abstract/Material (+ of)` turns into **Common Noun** (`the Byron of BD`, `the rice of Dinajpur`, `a justice`). Adjective/Verb → Noun suffixes: `-ty, -th, -dom, -ship, -hood, -ism, -tion, -age, -al, -ce`.',
+    shortcutTip: 'Article + [Word] + Prep = Noun (`the ___ of`). Proper/Material + `the ... of` → Common Noun.',
+  },
+  {
+    id: 'en-ndan-uncountable',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'Countable vs Uncountable Nouns & Measurement Units',
+    coreRule:
+      '**Uncountable** nouns (`furniture, equipment, advice, information, news, scenery, poetry, machinery, traffic, luggage, work, bread, soap, corn`) NEVER take `a/an`, plural `-s`, `many`, or `few` — always take Singular Verb. Count via units: `a piece of advice/furniture`, `two pieces of equipment`, `two slices/pieces of bread`, `a bar of soap`, `an ear of corn`. Counterparts: `Money ↔ Taka`, `Weight ↔ Kg`, `Traffic ↔ Traffic jam`, `Work ↔ Job / Works (literature)`.',
+    shortcutTip: 'No `-s` on `furniture / advice / information / scenery / machinery / traffic / luggage`.',
+  },
+  {
+    id: 'en-ndan-determiners-few-little',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'Determiners: `Few / Little`, `Only a few / Only a little`, `Fewer / Less` & `Many / Much`',
+    coreRule:
+      '**Countable Plural**: `few` (almost none), `a few` (some), `the few` (all that few), `only a few`, `fewer`, `many`, `several`, `too few`. **Uncountable**: `little` (hardly any), `a little` (some), `the little` (all that little), `only a little`, `less`, `much`, `a great deal of`, `too much`. **Both**: `some` (+ve/request), `any` (-ve/interrogative), `no` (before Noun), `a lot of / plenty of`.',
+    shortcutTip: '`Only` ALWAYS takes `a` (`only a few / only a little`) · Count → `fewer/many` · Uncount → `less/much`.',
+  },
+  {
+    id: 'en-ndan-agreement-det',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'Determiner Agreement: `The number of` vs `A number of`, `Many a`, `Most of` & `Each/Both`',
+    coreRule:
+      '`The number of + Plural Noun + Singular Verb (is)` · `A number of + Plural Noun + Plural Verb (are)` · `Many a + Singular Noun + Singular Verb` · `Most of + Determiner (the/my) + Noun` · `Both + Plural` vs `Each/Every + Singular` · `Predeterminer`: `All my / Both the`.',
+    shortcutTip: '`The number` → Singular (`is`) · `A number` → Plural (`are`) · `Many a + Sing N + Sing V`.',
+  },
+  {
+    id: 'en-ndan-articles-use',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'Articles `A / An / The` — Sound Rules, Proper/Nation & Comparative Rules',
+    coreRule:
+      'Use `a` before Consonant sounds including `U = ইউ` (`a unique case`, `a university`) & `O = ওয়া` (`a one-eyed man`); use `an` before Vowel sounds including silent `H` (`an hour, an honest man`) & abbreviations (`an M.B.A.` vs `a B.B.A.`). Use `the` before rivers (`The Nile`), peoples/nations (`the English`, `The French`), mountain ranges (`The Himalayas`), superlatives (`the longest`), proportional comparatives (`The more... the more`), and `of the two` (`the better of the two`).',
+    shortcutTip: 'Check **sound**, not letter (`a one-eyed`, `a unique`, `an M.B.A.`). Single peak/lake/continent → NO `the`.',
+  },
+  {
+    id: 'en-ndan-articles-omission',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'Omission of Articles (Zero Article Rules)',
+    coreRule:
+      'No article before: (1) primary-purpose places (`go to hospital/school/church/bed` vs special visit = `the hospital`), (2) uncountable/abstract/material in general (`Gold is precious` vs `The gold of Australia`), (3) languages (`speaks English`), (4) object complements (`elected chairman`), (5) prepositional phrases (`by train, on foot, at dawn`), (6) author+book (`Homer’s Iliad`), meals, games, seasons & interrogative `kind of`.',
+    shortcutTip: 'Primary purpose (`hospital` to treat / `church` to pray) → Zero article · Specific/other purpose → `the`.',
+  },
+  {
+    id: 'en-ndan-number-plurals',
+    subject: 'english',
+    chapterId: 'noun-determiner-article-number',
+    chapterLabel: 'Noun, Determiner, Article & Number',
+    formulaTitle: 'Number Rules: Unchanged, Latin/Greek Endings & Verb-Agreement Traps',
+    coreRule:
+      '**Identical Sing/Plural**: `sheep, deer, fish, aircraft, species` (`two pair of jeans`). **Transformations**: `-f/fe → -ves` (`thief→thieves`) vs `-ief/-oof/-rf → +s` (`roofs, beliefs`); Compound head word + `-s` (`fathers-in-law`); `-um → -a` (`ovum→ova, datum→data`); `-us → -i/-es` (`radius→radii, syllabus→syllabi`); `-is → -es` (`crisis→crises, oasis→oases`); `-on → -a` (`criterion→criteria`); `-ex/ix → -ices` (`appendix→appendices`). **Verb Traps**: `scissors/trousers/proceeds/riches` = always Plural; `physics/news/innings` = always Singular; `cattle/clergy/gentry/police/vermin` = look Singular, always Plural.',
+    shortcutTip: '`ovum→ova`, `radius` = singular (`agenda/oases/formulae` = plural), `proceeds` = plural, `news/physics` = singular verb.',
+  },
+
   // ======================== BANGLA: SANDHI ========================
   {
     id: 'bn-sandhi-dirgha',
@@ -1146,6 +1228,18 @@ function classifyMathLogarithm(item: StudyMcqItem): string {
   return 'math-log-algebraic-eq';
 }
 
+function classifyNounDeterminerArticleNumber(item: StudyMcqItem): string {
+  const n = item.number;
+  if (n >= 1 && n <= 20) return 'en-ndan-noun-kinds';
+  if ((n >= 21 && n <= 33) || n === 99) return 'en-ndan-pad-transform';
+  if ((n >= 34 && n <= 41) || n === 98 || n === 100) return 'en-ndan-uncountable';
+  if ((n >= 42 && n <= 58) || n === 62) return 'en-ndan-determiners-few-little';
+  if ([46, 59, 60, 61, 63, 97].includes(n)) return 'en-ndan-agreement-det';
+  if ((n >= 65 && n <= 74) && n !== 73) return 'en-ndan-articles-use';
+  if ([64, 73, 75, 76, 77, 78].includes(n)) return 'en-ndan-articles-omission';
+  return 'en-ndan-number-plurals';
+}
+
 function classifyItem(item: StudyMcqItem): string {
   switch (item.topic) {
     case 'preposition':
@@ -1154,6 +1248,8 @@ function classifyItem(item: StudyMcqItem): string {
       return classifyEnglishSentence(item);
     case 'gerund-participle':
       return classifyGerundParticiple(item);
+    case 'noun-determiner-article-number':
+      return classifyNounDeterminerArticleNumber(item);
     case 'sandhi':
       return classifyBanglaSandhi(item);
     case 'math-exponent':
@@ -1191,6 +1287,7 @@ const SUBJECT_CHAPTERS: Record<CoreConceptSubject, Array<{ id: string; label: st
     { id: 'preposition', label: 'Preposition' },
     { id: 'sentence', label: 'Sentence Transformation' },
     { id: 'gerund-participle', label: 'Gerund & Participle' },
+    { id: 'noun-determiner-article-number', label: 'Noun, Determiner, Article & Number' },
   ],
   bangla: [
     { id: 'all', label: 'সব নিয়ম (All)' },

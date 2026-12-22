@@ -6,6 +6,7 @@ import {
   Calculator,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Languages,
   ListOrdered,
   Moon,
@@ -38,6 +39,7 @@ import {
   MentalSubView,
 } from './components/MentalAbilitySection';
 import { LumiaScreen, LumiaWorkspace } from './components/LumiaWorkspace';
+import { ModelTestSection } from './components/ModelTestSection';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { P2ASuggestionSection } from './components/P2ASuggestionSection';
 import { ProgressView } from './components/ProgressView';
@@ -57,8 +59,21 @@ import {
   QuizProgressStats,
   readQuizStats,
 } from './data/quizzes';
+import {
+  initCloudSync,
+  scheduleCloudSync,
+  subscribeCloudRestore,
+} from './lib/cloudSync';
 
-type AppTab = 'english' | 'bangla' | 'math' | 'mental' | 'p2a' | 'progress' | 'developer';
+type AppTab =
+  | 'english'
+  | 'bangla'
+  | 'math'
+  | 'mental'
+  | 'exam'
+  | 'p2a'
+  | 'progress'
+  | 'developer';
 
 const THEME_STORAGE_KEY = 'eng2nd_theme_mode';
 const UI_MODE_STORAGE_KEY = 'eng2nd_ui_mode';
@@ -73,6 +88,7 @@ function computeAllStats(): Record<QuizId, QuizProgressStats> {
     preposition: statsFor('preposition'),
     sentence: statsFor('sentence'),
     'gerund-participle': statsFor('gerund-participle'),
+    'noun-determiner-article-number': statsFor('noun-determiner-article-number'),
     sandhi: statsFor('sandhi'),
     'math-exponent': statsFor('math-exponent'),
     'bank-math-exponent': statsFor('bank-math-exponent'),
@@ -100,6 +116,7 @@ export default function App() {
   const [mentalSubView, setMentalSubView] = useState<MentalSubView>('overview');
 
   const [p2aSubjectId, setP2aSubjectId] = useState<string | null>(null);
+  const [selectedModelTestNumber, setSelectedModelTestNumber] = useState<number | null>(null);
 
   const [statsByQuiz, setStatsByQuiz] = useState<Record<QuizId, QuizProgressStats>>(() =>
     computeAllStats()
@@ -161,6 +178,30 @@ export default function App() {
 
   const syncStats = useCallback(() => {
     setStatsByQuiz(computeAllStats());
+    scheduleCloudSync();
+  }, []);
+
+  useEffect(() => {
+    initCloudSync();
+    return subscribeCloudRestore(() => {
+      setStatsByQuiz(computeAllStats());
+      if (typeof window !== 'undefined') {
+        const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
+          setThemeMode(savedTheme);
+        }
+        const savedUi = window.localStorage.getItem(UI_MODE_STORAGE_KEY);
+        if (
+          savedUi === 'studio' ||
+          savedUi === 'ps5' ||
+          savedUi === 'aura' ||
+          savedUi === 'lumia' ||
+          savedUi === 'classic'
+        ) {
+          setUiMode(savedUi);
+        }
+      }
+    });
   }, []);
 
   const openTab = useCallback(
@@ -182,6 +223,8 @@ export default function App() {
         } else if (nextTab === 'mental') {
           setMentalSubView('overview');
           setMentalChapter(null);
+        } else if (nextTab === 'exam') {
+          setSelectedModelTestNumber(null);
         } else if (nextTab === 'p2a') {
           setP2aSubjectId(null);
         }
@@ -330,6 +373,19 @@ export default function App() {
     [p2aSubjectId]
   );
 
+  const openModelTestNumber = useCallback(
+    (nextNumber: number | null) => {
+      if (nextNumber !== null) {
+        tryAutoFullscreen();
+        if (selectedModelTestNumber === null) {
+          window.history.pushState({ modelTest: nextNumber }, '');
+        }
+      }
+      setSelectedModelTestNumber(nextNumber);
+    },
+    [selectedModelTestNumber]
+  );
+
   useEffect(() => {
     const onFirstTap = () => {
       tryAutoFullscreen();
@@ -344,6 +400,8 @@ export default function App() {
       if (uiMode === 'aura') {
         if (studioActiveViewer !== null) {
           setStudioActiveViewer(null);
+        } else if (auraScreen === 'exam' && selectedModelTestNumber !== null) {
+          setSelectedModelTestNumber(null);
         } else if (auraScreen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -383,6 +441,8 @@ export default function App() {
       if (uiMode === 'lumia') {
         if (studioActiveViewer !== null) {
           setStudioActiveViewer(null);
+        } else if (lumiaScreen === 'exam' && selectedModelTestNumber !== null) {
+          setSelectedModelTestNumber(null);
         } else if (lumiaScreen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -422,6 +482,8 @@ export default function App() {
       if (uiMode === 'ps5') {
         if (studioActiveViewer !== null) {
           setStudioActiveViewer(null);
+        } else if (ps5Screen === 'exam' && selectedModelTestNumber !== null) {
+          setSelectedModelTestNumber(null);
         } else if (ps5Screen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (ps5Screen !== 'hub') {
@@ -434,6 +496,8 @@ export default function App() {
       if (uiMode === 'studio') {
         if (studioActiveViewer !== null) {
           setStudioActiveViewer(null);
+        } else if (activeTab === 'exam' && selectedModelTestNumber !== null) {
+          setSelectedModelTestNumber(null);
         } else if (activeTab === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -506,6 +570,12 @@ export default function App() {
         } else {
           setActiveTab('english');
         }
+      } else if (activeTab === 'exam') {
+        if (selectedModelTestNumber !== null) {
+          setSelectedModelTestNumber(null);
+        } else {
+          setActiveTab('english');
+        }
       } else if (activeTab === 'p2a') {
         if (p2aSubjectId !== null) {
           setP2aSubjectId(null);
@@ -536,6 +606,7 @@ export default function App() {
     p2aSubjectId,
     ps5Screen,
     ps5Subject,
+    selectedModelTestNumber,
     studioActiveViewer,
     studioFolderBySubject,
     syncStats,
@@ -596,17 +667,26 @@ export default function App() {
 
   const isInsideFullPage =
     uiMode === 'studio'
-      ? studioActiveViewer !== null || (activeTab === 'p2a' && p2aSubjectId !== null)
+      ? studioActiveViewer !== null ||
+        (activeTab === 'p2a' && p2aSubjectId !== null) ||
+        (activeTab === 'exam' && selectedModelTestNumber !== null)
       : uiMode === 'aura'
-        ? studioActiveViewer !== null || (auraScreen === 'p2a' && p2aSubjectId !== null)
+        ? studioActiveViewer !== null ||
+          (auraScreen === 'p2a' && p2aSubjectId !== null) ||
+          (auraScreen === 'exam' && selectedModelTestNumber !== null)
         : uiMode === 'lumia'
-          ? studioActiveViewer !== null || (lumiaScreen === 'p2a' && p2aSubjectId !== null)
+          ? studioActiveViewer !== null ||
+            (lumiaScreen === 'p2a' && p2aSubjectId !== null) ||
+            (lumiaScreen === 'exam' && selectedModelTestNumber !== null)
           : uiMode === 'ps5'
-            ? studioActiveViewer !== null || (ps5Screen === 'p2a' && p2aSubjectId !== null)
+            ? studioActiveViewer !== null ||
+              (ps5Screen === 'p2a' && p2aSubjectId !== null) ||
+              (ps5Screen === 'exam' && selectedModelTestNumber !== null)
             : (activeTab === 'english' && englishSubView !== 'overview') ||
               (activeTab === 'bangla' && banglaSubView !== 'overview') ||
               (activeTab === 'math' && mathSubView !== 'overview') ||
               (activeTab === 'mental' && mentalSubView !== 'overview') ||
+              (activeTab === 'exam' && selectedModelTestNumber !== null) ||
               (activeTab === 'p2a' && p2aSubjectId !== null);
   const isInsideFolder =
     uiMode === 'classic' &&
@@ -692,12 +772,13 @@ export default function App() {
   };
 
   const navTabs = [
-    { id: 'english', label: 'English', mobileLabel: 'English', icon: BookOpen },
-    { id: 'bangla', label: 'Bangla', mobileLabel: 'Bangla', icon: Languages },
+    { id: 'english', label: 'English', mobileLabel: 'Eng', icon: BookOpen },
+    { id: 'bangla', label: 'Bangla', mobileLabel: 'Ban', icon: Languages },
     { id: 'math', label: 'Math', mobileLabel: 'Math', icon: Calculator },
-    { id: 'mental', label: 'Mental Ability', mobileLabel: 'Mental', icon: Brain },
+    { id: 'mental', label: 'Mental Ability', mobileLabel: 'IQ', icon: Brain },
+    { id: 'exam', label: 'Model Test', mobileLabel: 'Exam', icon: ClipboardCheck },
     { id: 'p2a', label: 'P2A', mobileLabel: 'P2A', icon: ListOrdered },
-    { id: 'progress', label: 'Progress', mobileLabel: 'Progress', icon: BarChart3 },
+    { id: 'progress', label: 'Progress', mobileLabel: 'Stats', icon: BarChart3 },
     { id: 'developer', label: 'Developer', mobileLabel: 'Dev', icon: User },
   ] as const;
 
@@ -810,6 +891,7 @@ export default function App() {
   const handleUiModeSwitch = useCallback((nextMode: UiMode) => {
     setStudioActiveViewer(null);
     setP2aSubjectId(null);
+    setSelectedModelTestNumber(null);
     setAuraScreen('home');
     setLumiaScreen('home');
     setPs5Screen('hub');
@@ -821,6 +903,15 @@ export default function App() {
     (target: StudioActionTarget) => {
       syncStats();
       tryAutoFullscreen();
+      if (target.kind === 'model-exam') {
+        setStudioActiveViewer(null);
+        setSelectedModelTestNumber(null);
+        setActiveTab('exam');
+        setAuraScreen('exam');
+        setLumiaScreen('exam');
+        setPs5Screen('exam');
+        return;
+      }
       if (target.kind === 'p2a-subject') {
         setStudioActiveViewer(null);
         setActiveTab('p2a');
@@ -925,6 +1016,11 @@ export default function App() {
         setEnglishPart('grammar');
         setEnglishTopic('gerund-participle');
         openEnglishSubView('gerund-quiz');
+      } else if (id === 'noun-determiner-article-number') {
+        setActiveTab('english');
+        setEnglishPart('grammar');
+        setEnglishTopic('noun-determiner-article-number');
+        openEnglishSubView('noun-quiz');
       } else {
         setActiveTab('english');
         setEnglishPart('grammar');
@@ -955,6 +1051,8 @@ export default function App() {
           onOpenViewer={openStudioViewer}
           p2aSubjectId={p2aSubjectId}
           onSelectP2ASubject={openP2ASubject}
+          selectedModelTestNumber={selectedModelTestNumber}
+          onSelectModelTestNumber={openModelTestNumber}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -984,6 +1082,8 @@ export default function App() {
           onOpenViewer={openStudioViewer}
           p2aSubjectId={p2aSubjectId}
           onSelectP2ASubject={openP2ASubject}
+          selectedModelTestNumber={selectedModelTestNumber}
+          onSelectModelTestNumber={openModelTestNumber}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1013,6 +1113,8 @@ export default function App() {
           onOpenViewer={openStudioViewer}
           p2aSubjectId={p2aSubjectId}
           onSelectP2ASubject={openP2ASubject}
+          selectedModelTestNumber={selectedModelTestNumber}
+          onSelectModelTestNumber={openModelTestNumber}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1044,7 +1146,9 @@ export default function App() {
           onSelectTab={(tab) => {
             syncStats();
             setStudioActiveViewer(null);
-            if (tab === 'p2a' && activeTab === 'p2a') {
+            if (tab === 'exam' && activeTab === 'exam') {
+              setSelectedModelTestNumber(null);
+            } else if (tab === 'p2a' && activeTab === 'p2a') {
               setP2aSubjectId(null);
             } else if (
               tab === activeTab &&
@@ -1073,6 +1177,14 @@ export default function App() {
               activeViewer={studioActiveViewer}
               onOpenViewer={openStudioViewer}
               statsByQuiz={statsByQuiz}
+              onSyncStats={syncStats}
+              isDarkActive={isDarkActive}
+              onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
+            />
+          ) : activeTab === 'exam' ? (
+            <ModelTestSection
+              selectedTestNumber={selectedModelTestNumber}
+              onSelectTestNumber={openModelTestNumber}
               onSyncStats={syncStats}
               isDarkActive={isDarkActive}
               onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
@@ -1131,6 +1243,7 @@ export default function App() {
                 setMathSubView('overview');
                 setMentalChapter(null);
                 setMentalSubView('overview');
+                setSelectedModelTestNumber(null);
                 setP2aSubjectId(null);
               }}
               className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
@@ -1138,7 +1251,7 @@ export default function App() {
               Study All in 1
             </button>
 
-            {/* Zone 2: Clean single-line text links (3 Base Sections + Progress + Developer) */}
+            {/* Zone 2: Clean single-line text links (3 Base Sections + Exam + Progress + Developer) */}
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
               {navTabs.map((tab) => (
                 <button
@@ -1236,6 +1349,14 @@ export default function App() {
             isDarkActive={isDarkActive}
             onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
           />
+        ) : activeTab === 'exam' ? (
+          <ModelTestSection
+            selectedTestNumber={selectedModelTestNumber}
+            onSelectTestNumber={openModelTestNumber}
+            onSyncStats={syncStats}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
+          />
         ) : activeTab === 'p2a' ? (
           <P2ASuggestionSection
             selectedSubjectId={p2aSubjectId}
@@ -1288,7 +1409,7 @@ export default function App() {
           aria-label="Mobile navigation"
           className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/95 backdrop-blur-md pb-safe dark:border-[#262a34] dark:bg-[#1b1e24]/95 md:hidden"
         >
-          <div className="grid h-16 grid-cols-7 items-center">
+          <div className="grid h-16 grid-cols-8 items-center">
             {navTabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;

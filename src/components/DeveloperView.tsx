@@ -1,18 +1,29 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
+  Cloud,
   Database,
   FolderTree,
   Gamepad2,
   LayoutGrid,
+  LogOut,
   MonitorSmartphone,
   Moon,
+  RefreshCw,
   Sparkles,
   Square,
   Sun,
 } from 'lucide-react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import {
+  getCloudSyncState,
+  signInWithGoogleDeveloperOnly,
+  signOutDeveloperOnly,
+  subscribeCloudSyncState,
+  syncLocalProgressToCloud,
+  type CloudSyncState,
+} from '../lib/cloudSync';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia';
@@ -35,6 +46,11 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   totalQuestions,
 }) => {
   const isOnline = useOnlineStatus();
+  const [cloudState, setCloudState] = useState<CloudSyncState>(() => getCloudSyncState());
+
+  useEffect(() => {
+    return subscribeCloudSyncState(setCloudState);
+  }, []);
 
   const uiOptions: {
     id: UiMode;
@@ -166,6 +182,138 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             </a>
           </div>
         </div>
+      </div>
+
+      {/* Google Account & Cloud Backup Card (Developer tab only) */}
+      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                uiMode === 'studio'
+                  ? 'bg-[#047857]/10 text-[#047857] dark:bg-[#10b981]/15 dark:text-[#34d399]'
+                  : uiMode === 'aura'
+                    ? 'bg-[#f1724d]/10 text-[#d95b3d] dark:bg-[#f1724d]/15 dark:text-[#ff9a7a]'
+                    : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+              }`}
+            >
+              <Cloud className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                Cloud Backup &amp; Google Sync
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                {cloudState.user
+                  ? 'Your answered questions, completed tests, scores, and settings sync silently in the background.'
+                  : 'Optional: Sign in with Google to back up your progress to the cloud and restore it after reinstalling. Offline mode continues to work normally.'}
+              </p>
+            </div>
+          </div>
+
+          {!cloudState.user && (
+            <button
+              type="button"
+              disabled={cloudState.busy}
+              onClick={() => void signInWithGoogleDeveloperOnly()}
+              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#313644] dark:bg-[#111318] dark:text-slate-100 dark:hover:bg-[#262a34]"
+            >
+              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+              <span>{cloudState.busy ? 'Signing in…' : 'Sign in with Google'}</span>
+            </button>
+          )}
+        </div>
+
+        {cloudState.user && (
+          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#262a34] dark:bg-[#111318]">
+            <div className="flex min-w-0 items-center gap-3">
+              {cloudState.user.photoURL ? (
+                <img
+                  src={cloudState.user.photoURL}
+                  alt={cloudState.user.displayName || 'Google user'}
+                  referrerPolicy="no-referrer"
+                  className="h-10 w-10 shrink-0 rounded-full object-cover border border-slate-200 dark:border-[#313644]"
+                />
+              ) : (
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${avatarBg}`}
+                >
+                  {(cloudState.user.displayName || cloudState.user.email || 'U')
+                    .slice(0, 1)
+                    .toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {cloudState.user.displayName || 'Google Account'}
+                </div>
+                <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {cloudState.user.email || cloudState.user.uid}
+                </div>
+                <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {cloudState.syncing
+                    ? 'Syncing with cloud…'
+                    : cloudState.lastRestoredAt
+                      ? `Restored ${cloudState.restoredKeyCount} saved items · ${new Date(
+                          cloudState.lastRestoredAt
+                        ).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                      : cloudState.lastSyncedAt
+                        ? `Last synced · ${new Date(cloudState.lastSyncedAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}`
+                        : isOnline
+                          ? 'Cloud sync active'
+                          : 'Offline · changes will sync when online'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={cloudState.busy || cloudState.syncing || !isOnline}
+                onClick={() => void syncLocalProgressToCloud(true)}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#313644] dark:bg-[#1b1e24] dark:text-slate-200 dark:hover:bg-[#262a34]"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${cloudState.syncing ? 'animate-spin' : ''}`} />
+                <span>Sync Now</span>
+              </button>
+              <button
+                type="button"
+                disabled={cloudState.busy}
+                onClick={() => void signOutDeveloperOnly()}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{cloudState.busy ? 'Signing out…' : 'Sign out'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {cloudState.error && (
+          <div className="mt-3 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            {cloudState.error}
+          </div>
+        )}
       </div>
 
       {/* Interface Layout Switcher Card */}

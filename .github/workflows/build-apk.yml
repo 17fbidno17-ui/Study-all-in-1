@@ -27,13 +27,12 @@ jobs:
         run: |
           npm install --legacy-peer-deps
           npm run build
-          rm -f dist/*.zip dist/download.html
+          rm -f dist/*.zip dist/download.html dist/assets/aistudio/google-services*.json dist/assets/aistudio/WhatsApp_Image_*
 
       - name: Create Capacitor Android project and configure universal device support
         run: |
           npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
-          cp google-services.json android/app/google-services.json
           python3 -c '
           import os, re, shutil
 
@@ -72,6 +71,27 @@ jobs:
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(manifest)
 
+          # Copy Firebase google-services.json and configure Google Services Gradle plugin
+          if os.path.exists("public/assets/aistudio/google-services__1__b4a882cc.json"):
+              shutil.copyfile(
+                  "public/assets/aistudio/google-services__1__b4a882cc.json",
+                  "android/app/google-services.json",
+              )
+
+          root_gradle_path = "android/build.gradle"
+          if os.path.exists(root_gradle_path):
+              with open(root_gradle_path, "r", encoding="utf-8") as f:
+                  root_gradle = f.read()
+              if "com.google.gms:google-services" not in root_gradle:
+                  root_gradle = re.sub(
+                      r"(classpath\s+['\"]com\.android\.tools\.build:gradle:[^'\"]+['\"])",
+                      r"\1\n        classpath 'com.google.gms:google-services:4.4.2'",
+                      root_gradle,
+                      count=1,
+                  )
+                  with open(root_gradle_path, "w", encoding="utf-8") as f:
+                      f.write(root_gradle)
+
           # Ensure universal APK (no ABI split; include 32-bit/64-bit ARM & x86)
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
@@ -83,6 +103,8 @@ jobs:
                   "defaultConfig {\n        ndk {\n            abiFilters \"armeabi-v7a\", \"arm64-v8a\", \"x86\", \"x86_64\"\n        }",
                   1,
               )
+          if "com.google.gms.google-services" not in gradle:
+              gradle = gradle + "\napply plugin: 'com.google.gms.google-services'\n"
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(gradle)
           '
@@ -94,7 +116,10 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
           cd ..
-          
+          keytool -genkeypair -v -keystore release.keystore -alias studyportal \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass studyportal123 -keypass studyportal123 \
+            -dname "CN=StudyAllIn1,O=StudyAllIn1,C=BD"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -f -p 4 \
             android/app/build/outputs/apk/release/app-release-unsigned.apk \

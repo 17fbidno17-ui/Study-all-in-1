@@ -236,7 +236,7 @@ export const ReducedConceptsView: React.FC<ReducedConceptsViewProps> = ({
     const topics: McqTopic[] = topic
       ? [topic]
       : subject === 'english'
-        ? ['preposition', 'sentence', 'gerund-participle']
+        ? ['preposition', 'sentence', 'gerund-participle', 'noun-determiner-article-number']
         : subject === 'bangla'
           ? ['sandhi']
           : subject === 'math'

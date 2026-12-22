@@ -9,6 +9,7 @@ import {
   Calculator,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Eye,
   FileText,
   Gamepad2,
@@ -23,6 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_SUBJECTS, P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
 import {
   ALL_QUIZ_MODULES,
@@ -40,7 +42,9 @@ import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
+import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { ProgressRing } from './ProgressRing';
 import { ProgressView } from './ProgressView';
@@ -50,8 +54,8 @@ import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette
 import { StudioActiveViewer, StudioSubject } from './StudioWorkspace';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
-export type PS5Screen = 'hub' | 'p2a' | 'progress' | 'developer';
-export type PS5SubjectId = StudioSubject | 'p2a';
+export type PS5Screen = 'hub' | 'exam' | 'p2a' | 'progress' | 'developer';
+export type PS5SubjectId = StudioSubject | 'exam' | 'p2a';
 
 interface PS5SubjectCircleItem {
   id: PS5SubjectId;
@@ -90,6 +94,8 @@ interface PS5WorkspaceProps {
   onOpenViewer: (viewer: StudioActiveViewer) => void;
   p2aSubjectId: string | null;
   onSelectP2ASubject: (id: string | null) => void;
+  selectedModelTestNumber: number | null;
+  onSelectModelTestNumber: (testNumber: number | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -112,6 +118,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   onOpenViewer,
   p2aSubjectId,
   onSelectP2ASubject,
+  selectedModelTestNumber,
+  onSelectModelTestNumber,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -155,6 +163,16 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const modelTestSummary = useMemo(() => {
+    const store = readModelTestStore();
+    const sched = buildModelTestSchedule(store);
+    return {
+      totalTests: sched.entries.length,
+      unansweredPool: sched.unallocatedPoolCount,
+      completed: sched.completedCount,
+    };
+  }, [activeScreen, selectedModelTestNumber, totalAnswered]);
 
   const subjectCircles = useMemo<PS5SubjectCircleItem[]>(
     () => [
@@ -224,6 +242,20 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         modules: MENTAL_ABILITY_MODULES,
       },
       {
+        id: 'exam',
+        badge: 'FULL SYLLABUS · 100 MARKS',
+        shortLabel: 'Model Test',
+        title: '100 Marks Model Tests',
+        subtitle:
+          'Numbered Model Test 1, 2, 3... drawing shuffled MCQs from every subject & chapter without repeating answered questions.',
+        metaLabel: `${modelTestSummary.totalTests} Tests · ${modelTestSummary.unansweredPool} Pool Qs`,
+        accentFrom: '#ea580c',
+        accentTo: '#f59e0b',
+        spotlightColor: 'rgba(249, 115, 22, 0.28)',
+        icon: ClipboardCheck,
+        modules: [],
+      },
+      {
         id: 'p2a',
         badge: '35TH–50TH BCS · 200 MARKS',
         shortLabel: 'P2A',
@@ -237,7 +269,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         modules: [],
       },
     ],
-    []
+    [modelTestSummary]
   );
 
   const allModuleTiles = useMemo<PS5ModuleTileItem[]>(
@@ -285,6 +317,21 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             accentTo: '#06b6d4',
             spotlightColor: 'rgba(6, 182, 212, 0.28)',
             icon: Layers,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'noun-determiner-article-number') {
+          return {
+            id: m.id,
+            subject: 'english',
+            badge: 'ENGLISH GRAMMAR',
+            shortLabel: 'Noun & Det.',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#0369a1',
+            accentTo: '#0ea5e9',
+            spotlightColor: 'rgba(14, 165, 233, 0.28)',
+            icon: BookText,
             moduleMeta: m,
           };
         }
@@ -429,6 +476,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   }, [activeScreen, focusedModule.id, selectedSubject]);
 
   const enterSubject = (subId: PS5SubjectId) => {
+    if (subId === 'exam') {
+      onSelectModelTestNumber(null);
+      onChangeScreen('exam');
+      return;
+    }
     if (subId === 'p2a') {
       onSelectP2ASubject(null);
       onChangeScreen('p2a');
@@ -494,6 +546,22 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             onStartQuiz={() => {
               onSyncStats();
               onOpenViewer({ kind: 'quiz', quizId: 'gerund-participle' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
+      if (activeViewer.quizId === 'noun-determiner-article-number') {
+        return (
+          <NounLectureViewer
+            onBack={() => onOpenViewer(null)}
+            onOpenStudy={() =>
+              onOpenViewer({ kind: 'study', quizId: 'noun-determiner-article-number' })
+            }
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
             }}
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
@@ -615,7 +683,9 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
     );
   }
 
-  const isInsideP2ADeep = activeScreen === 'p2a' && p2aSubjectId !== null;
+  const isInsideDeep =
+    (activeScreen === 'p2a' && p2aSubjectId !== null) ||
+    (activeScreen === 'exam' && selectedModelTestNumber !== null);
   const activeSpotlight =
     activeScreen !== 'hub'
       ? 'rgba(0, 128, 255, 0.22)'
@@ -631,6 +701,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   const focusedModCoreCount = getTopicConceptSummary(focusedModMeta.id).totalConcepts;
   const focusedModHasLecture =
     focusedModMeta.id === 'gerund-participle' ||
+    focusedModMeta.id === 'noun-determiner-article-number' ||
     focusedModMeta.id === 'sandhi' ||
     focusedModMeta.id === 'math-exponent' ||
     focusedModMeta.id === 'bank-math-exponent' ||
@@ -691,7 +762,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
       </div>
 
       {/* Minimal PS5 Top Corner Bar */}
-      {!isInsideP2ADeep && (
+      {!isInsideDeep && (
         <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-8">
           {/* Left Zone: Brand on Root OR Clean Back Pill inside a Subject / Screen */}
           <div className="flex min-w-0 items-center gap-3">
@@ -774,8 +845,16 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
       )}
 
       {/* Main PS5 Console Stage */}
-      <main className={`relative z-10 flex flex-1 flex-col ${isInsideP2ADeep ? '' : 'pb-20'}`}>
-        {activeScreen === 'p2a' ? (
+      <main className={`relative z-10 flex flex-1 flex-col ${isInsideDeep ? '' : 'pb-20'}`}>
+        {activeScreen === 'exam' ? (
+          <ModelTestSection
+            selectedTestNumber={selectedModelTestNumber}
+            onSelectTestNumber={onSelectModelTestNumber}
+            onSyncStats={onSyncStats}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        ) : activeScreen === 'p2a' ? (
           <P2ASuggestionSection
             selectedSubjectId={p2aSubjectId}
             onSelectSubject={onSelectP2ASubject}
@@ -886,7 +965,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                         {sub.shortLabel}
                       </div>
                       <div className="text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                        {pct !== null ? `${pct}%` : `${P2A_SUBJECTS.length} sub`}
+                        {pct !== null
+                          ? `${pct}%`
+                          : sub.id === 'exam'
+                            ? `${modelTestSummary.totalTests} tests`
+                            : `${P2A_SUBJECTS.length} sub`}
                       </div>
                     </div>
                   </div>
@@ -926,7 +1009,24 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
               </div>
 
               <div className="lg:col-span-4">
-                {focusedSubject.id === 'p2a' ? (
+                {focusedSubject.id === 'exam' ? (
+                  <div className="ps5-glass flex items-center gap-4 rounded-3xl p-5">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400">
+                      <ClipboardCheck className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                        FULL SYLLABUS SERIES
+                      </div>
+                      <div className="mt-0.5 text-xl font-bold tabular-nums text-slate-950 dark:text-white">
+                        {modelTestSummary.totalTests} Model Tests
+                      </div>
+                      <div className="mt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                        {modelTestSummary.unansweredPool} unanswered Qs · {modelTestSummary.completed} done
+                      </div>
+                    </div>
+                  </div>
+                ) : focusedSubject.id === 'p2a' ? (
                   <div className="ps5-glass flex items-center gap-4 rounded-3xl p-5">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
                       <Trophy className="h-7 w-7" />
@@ -1121,6 +1221,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                           kind: 'lecture',
                           quizId: focusedModMeta.id as
                             | 'gerund-participle'
+                            | 'noun-determiner-article-number'
                             | 'sandhi'
                             | 'math-exponent'
                             | 'bank-math-exponent'
@@ -1131,7 +1232,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                     >
                       <BookText className="h-4 w-4" />
                       <span>
-                        {focusedModMeta.id === 'gerund-participle'
+                        {focusedModMeta.id === 'gerund-participle' ||
+                        focusedModMeta.id === 'noun-determiner-article-number'
                           ? 'Rules & Notes'
                           : 'Lecture'}
                       </span>
@@ -1187,7 +1289,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
       </main>
 
       {/* Corner Floating Circular Developer / UI Switcher Button */}
-      {!isInsideP2ADeep && (
+      {!isInsideDeep && (
         <button
           type="button"
           onClick={() =>

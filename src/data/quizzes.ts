@@ -1,4 +1,5 @@
 import { GERUND_PARTICIPLE_MCQS } from './gerundParticipleMcqs';
+import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumberMcqs';
 import {
   BANK_MATH_EXPONENT_MCQS,
   MATH_EXPONENT_MCQS,
@@ -11,6 +12,7 @@ export type QuizId =
   | 'preposition'
   | 'sentence'
   | 'gerund-participle'
+  | 'noun-determiner-article-number'
   | 'sandhi'
   | 'math-exponent'
   | 'bank-math-exponent'
@@ -115,6 +117,22 @@ export const ENGLISH_GRAMMAR_MODULES: QuizModuleMeta[] = [
     totalQuestions: GERUND_PARTICIPLE_MCQS.length,
     hasLecture: true,
     answerKey: GERUND_PARTICIPLE_MCQS.map((q) => q.correctIndex),
+  },
+  {
+    id: 'noun-determiner-article-number',
+    subject: 'english',
+    subSection: 'grammar',
+    kicker: 'English Grammar · Topic 04',
+    title: 'Noun, Determiner, Article & Number',
+    shortTitle: 'Noun · Det · Art · Num',
+    subtitle:
+      '5 Noun kinds, Collectives & Transformations, Countable/Uncountable & Determiners, A/An/The & Omissions, Number Plurals + 100 deduplicated PYQs.',
+    source: 'MASTER, English Magic & Preceptors’ Digest',
+    htmlPath: '',
+    storageKey: 'nounDeterminerArticleNumberQuiz_v1',
+    totalQuestions: NOUN_DETERMINER_ARTICLE_NUMBER_MCQS.length,
+    hasLecture: true,
+    answerKey: NOUN_DETERMINER_ARTICLE_NUMBER_MCQS.map((q) => q.correctIndex),
   },
 ];
 

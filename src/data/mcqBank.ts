@@ -1,4 +1,5 @@
 import { GERUND_PARTICIPLE_MCQS } from './gerundParticipleMcqs';
+import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumberMcqs';
 import { BANK_MATH_EXPONENT_MCQS, MATH_EXPONENT_MCQS, MATH_LOGARITHM_MCQS } from './mathMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 
@@ -7,6 +8,7 @@ export type McqTopic =
   | 'preposition'
   | 'sentence'
   | 'gerund-participle'
+  | 'noun-determiner-article-number'
   | 'sandhi'
   | 'math-exponent'
   | 'bank-math-exponent'
@@ -10349,6 +10351,7 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     "explanation": "দ্ স্থানে ১ম বর্ণ ৎ বসে: উৎ + ভব = উদ্ভব।"
   },
   ...GERUND_PARTICIPLE_MCQS,
+  ...NOUN_DETERMINER_ARTICLE_NUMBER_MCQS,
   ...MATH_EXPONENT_MCQS,
   ...BANK_MATH_EXPONENT_MCQS,
   ...MATH_LOGARITHM_MCQS,

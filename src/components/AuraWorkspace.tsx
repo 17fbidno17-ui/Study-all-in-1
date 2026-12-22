@@ -11,6 +11,7 @@ import {
   Calculator,
   CheckSquare,
   ChevronRight,
+  ClipboardCheck,
   Eye,
   FileText,
   Home,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import {
   P2A_SUBJECTS,
   P2A_TOTAL_CONCEPTS,
@@ -48,7 +50,9 @@ import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
+import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { ProgressRing } from './ProgressRing';
 import { ProgressView } from './ProgressView';
@@ -64,6 +68,7 @@ export type AuraScreen =
   | 'bangla'
   | 'math'
   | 'mental'
+  | 'exam'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -77,6 +82,8 @@ interface AuraWorkspaceProps {
   onOpenViewer: (viewer: StudioActiveViewer) => void;
   p2aSubjectId: string | null;
   onSelectP2ASubject: (id: string | null) => void;
+  selectedModelTestNumber: number | null;
+  onSelectModelTestNumber: (testNumber: number | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -125,6 +132,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
   onOpenViewer,
   p2aSubjectId,
   onSelectP2ASubject,
+  selectedModelTestNumber,
+  onSelectModelTestNumber,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -169,6 +178,15 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     () => sumProgress(MENTAL_ABILITY_MODULES, statsByQuiz),
     [statsByQuiz]
   );
+  const modelTestSummary = useMemo(() => {
+    const store = readModelTestStore();
+    const sched = buildModelTestSchedule(store);
+    return {
+      totalTests: sched.entries.length,
+      unansweredPool: sched.unallocatedPoolCount,
+      completed: sched.completedCount,
+    };
+  }, [activeScreen, selectedModelTestNumber, totalAnswered]);
 
   // Determine the resume card module (active batch if present, else next incomplete module)
   const continueModule = useMemo(() => {
@@ -217,6 +235,17 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
           washClass,
           icon: BookText,
           onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'gerund-participle' }),
+        });
+      } else if (mod.id === 'noun-determiner-article-number') {
+        cards.push({
+          id: 'lecture',
+          kicker: 'Study Notes',
+          title: 'Rules & Notes',
+          subtitle: 'Noun kinds, PAD trick, Determiners, Articles & Number plurals',
+          meta: 'Lecture',
+          washClass,
+          icon: BookText,
+          onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'noun-determiner-article-number' }),
         });
       } else if (mod.id === 'sandhi') {
         cards.push(
@@ -392,7 +421,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
             meta: `${statsByQuiz[m.id].answered}/${m.totalQuestions} Qs`,
             washClass: 'aura-wash-english',
             icon:
-              m.id === 'gerund-participle'
+              m.id === 'gerund-participle' || m.id === 'noun-determiner-article-number'
                 ? Layers
                 : m.id === 'sentence'
                   ? FileText
@@ -691,6 +720,22 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
           />
         );
       }
+      if (activeViewer.quizId === 'noun-determiner-article-number') {
+        return (
+          <NounLectureViewer
+            onBack={() => onOpenViewer(null)}
+            onOpenStudy={() =>
+              onOpenViewer({ kind: 'study', quizId: 'noun-determiner-article-number' })
+            }
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
       if (activeViewer.quizId === 'sandhi') {
         return (
           <SandhiLectureViewer
@@ -806,7 +851,9 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     );
   }
 
-  const isInsideP2ADeep = activeScreen === 'p2a' && p2aSubjectId !== null;
+  const isInsideDeep =
+    (activeScreen === 'p2a' && p2aSubjectId !== null) ||
+    (activeScreen === 'exam' && selectedModelTestNumber !== null);
 
   const sidebarGeneral: {
     id: AuraScreen;
@@ -825,6 +872,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
+    { id: 'exam', label: 'Model Test 100', icon: ClipboardCheck },
     { id: 'p2a', label: 'P2A Suggestion', icon: ListOrdered },
     { id: 'progress', label: 'Progress', icon: BarChart3 },
     { id: 'developer', label: 'Developer', icon: User },
@@ -836,6 +884,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'bangla', label: 'Bangla' },
     { id: 'math', label: 'Math' },
     { id: 'mental', label: 'Mental' },
+    { id: 'exam', label: 'Model 100' },
   ];
 
   const mobileDockItems: {
@@ -848,6 +897,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'bangla', label: 'Ban', icon: BookOpen },
     { id: 'math', label: 'Math', icon: Calculator },
     { id: 'mental', label: 'IQ', icon: Brain },
+    { id: 'exam', label: 'Exam', icon: ClipboardCheck },
     { id: 'p2a', label: 'P2A', icon: ListOrdered },
     { id: 'progress', label: 'Stats', icon: BarChart3 },
     { id: 'developer', label: 'Dev', icon: User },
@@ -855,7 +905,9 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
 
   const handleScreenTap = (next: AuraScreen) => {
     onSyncStats();
-    if (next === 'p2a' && activeScreen === 'p2a') {
+    if (next === 'exam' && activeScreen === 'exam') {
+      onSelectModelTestNumber(null);
+    } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
     } else if (
       next === activeScreen &&
@@ -904,11 +956,11 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
       {/* Main Layout Shell: Floating Glass Rail (Desktop) + Airy Workspace */}
       <div
         className={`relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 gap-5 ${
-          isInsideP2ADeep ? '' : 'px-3.5 py-3.5 sm:px-6 sm:py-5 lg:px-7 lg:py-6'
+          isInsideDeep ? '' : 'px-3.5 py-3.5 sm:px-6 sm:py-5 lg:px-7 lg:py-6'
         }`}
       >
         {/* Desktop Floating Frosted Glass Sidebar Rail (Sense UI Signature) */}
-        {!isInsideP2ADeep && (
+        {!isInsideDeep && (
           <aside className="hidden lg:flex lg:w-[248px] lg:shrink-0 lg:flex-col">
             <div className="aura-glass sticky top-6 flex flex-1 max-h-[calc(100dvh-3rem)] flex-col justify-between rounded-[30px] p-5">
               <div className="space-y-6">
@@ -995,9 +1047,9 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
         )}
 
         {/* Right Main Content Column */}
-        <div className={`flex min-w-0 flex-1 flex-col ${isInsideP2ADeep ? '' : 'pb-24 lg:pb-6'}`}>
+        <div className={`flex min-w-0 flex-1 flex-col ${isInsideDeep ? '' : 'pb-24 lg:pb-6'}`}>
           {/* Top Floating Liquid Glass Pill Tabs & Controls */}
-          {!isInsideP2ADeep && (
+          {!isInsideDeep && (
             <header className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-5">
               {/* Mobile Orb Brand + Scrollable Liquid Glass Pill Tabs */}
               <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -1083,7 +1135,15 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
 
           {/* Active Screen Stage */}
           <main className="flex flex-1 flex-col">
-            {activeScreen === 'p2a' ? (
+            {activeScreen === 'exam' ? (
+              <ModelTestSection
+                selectedTestNumber={selectedModelTestNumber}
+                onSelectTestNumber={onSelectModelTestNumber}
+                onSyncStats={onSyncStats}
+                isDarkActive={isDarkActive}
+                onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+              />
+            ) : activeScreen === 'p2a' ? (
               <P2ASuggestionSection
                 selectedSubjectId={p2aSubjectId}
                 onSelectSubject={onSelectP2ASubject}
@@ -1268,6 +1328,34 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                     </span>
                   </div>
                 </button>
+
+                {/* Full-Width Model Test 100 Marks Showcase Card */}
+                <button
+                  type="button"
+                  onClick={() => handleScreenTap('exam')}
+                  className="aura-glass aura-liquid-shimmer aura-liquid-delay-2 group flex flex-col justify-between gap-4 rounded-[28px] p-5 text-left sm:flex-row sm:items-center sm:p-6 md:col-span-12"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <span className="aura-wash-math flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-white/85 text-[#d95b3d]">
+                      <ClipboardCheck className="h-6 w-6" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#d95b3d] dark:text-[#ff9a7a] tabular-nums">
+                        FULL SYLLABUS · {modelTestSummary.totalTests} MODEL TESTS · SHUFFLED
+                      </div>
+                      <div className="mt-0.5 text-xl font-bold tracking-tight text-[#1e1d26] dark:text-white">
+                        100 Marks Model Test Series (Model Test 1, 2, 3...)
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#5d5b6c] dark:text-[#b7b3c9] tabular-nums">
+                        Every topic included · Non-repeating unanswered Qs · {modelTestSummary.unansweredPool} unanswered in pool · {modelTestSummary.completed} completed
+                      </p>
+                    </div>
+                  </div>
+                  <span className="aura-glass-strong inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full px-4 text-xs font-bold text-[#1e1d26] transition-transform group-hover:translate-x-0.5 dark:text-white sm:self-auto">
+                    <span>Open Tests</span>
+                    <ArrowUpRight className="h-4 w-4 text-[#f1724d]" />
+                  </span>
+                </button>
               </div>
             ) : subjectContent ? (
               /* INSIDE SUBJECT / PART / TOPIC: BESPOKE AURA LIQUID GLASS GALLERY */
@@ -1443,7 +1531,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
       </div>
 
       {/* Mobile Floating Liquid Glass Bottom Pill Dock (exact reference aesthetic) */}
-      {!isInsideP2ADeep && (
+      {!isInsideDeep && (
         <nav
           aria-label="Aura mobile dock"
           className="fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-lg pb-safe lg:hidden"

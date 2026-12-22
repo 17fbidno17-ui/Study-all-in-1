@@ -4,6 +4,7 @@ import {
   BookOpen,
   Brain,
   Calculator,
+  ClipboardCheck,
   Compass,
   Languages,
   ListOrdered,
@@ -29,6 +30,7 @@ export type StudioNavTab =
   | 'bangla'
   | 'math'
   | 'mental'
+  | 'exam'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -116,22 +118,29 @@ export const StudioShell: React.FC<StudioShellProps> = ({
       icon: Brain,
     },
     {
-      id: 'p2a',
+      id: 'exam',
       code: '05',
+      label: 'Model Test 100',
+      meta: '100M',
+      icon: ClipboardCheck,
+    },
+    {
+      id: 'p2a',
+      code: '06',
       label: 'P2A Suggestion',
       meta: '10 sub',
       icon: ListOrdered,
     },
     {
       id: 'progress',
-      code: '06',
+      code: '07',
       label: 'Analytics',
       meta: `${overallPercent}%`,
       icon: BarChart3,
     },
     {
       id: 'developer',
-      code: '07',
+      code: '08',
       label: 'Developer & UI',
       meta: 'Config',
       icon: User,
@@ -356,8 +365,8 @@ export const StudioShell: React.FC<StudioShellProps> = ({
               {(
                 [
                   { id: 'study', label: 'Subjects', icon: BookOpen, active: isStudySubjectTab },
+                  { id: 'exam', label: 'Model 100', icon: ClipboardCheck, active: activeTab === 'exam' },
                   { id: 'p2a', label: 'P2A', icon: ListOrdered, active: activeTab === 'p2a' },
-                  { id: 'search', label: 'Jump', icon: Search, active: paletteOpen },
                   { id: 'progress', label: 'Progress', icon: BarChart3, active: activeTab === 'progress' },
                   { id: 'developer', label: 'Dev / UI', icon: User, active: activeTab === 'developer' },
                 ] as const
@@ -370,8 +379,6 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                     onClick={() => {
                       if (item.id === 'study') {
                         onSelectTab(isStudySubjectTab ? activeTab : 'english');
-                      } else if (item.id === 'search') {
-                        setPaletteOpen(true);
                       } else {
                         onSelectTab(item.id);
                       }

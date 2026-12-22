@@ -19,12 +19,18 @@ import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NounLectureViewer } from './NounLectureViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
 export type EnglishPart = 'grammar' | 'literature' | null;
-export type EnglishTopicId = 'preposition' | 'sentence' | 'gerund-participle' | null;
+export type EnglishTopicId =
+  | 'preposition'
+  | 'sentence'
+  | 'gerund-participle'
+  | 'noun-determiner-article-number'
+  | null;
 export type EnglishSubView =
   | 'overview'
   | 'preposition'
@@ -36,7 +42,11 @@ export type EnglishSubView =
   | 'gerund-lecture'
   | 'gerund-study'
   | 'gerund-core'
-  | 'gerund-quiz';
+  | 'gerund-quiz'
+  | 'noun-lecture'
+  | 'noun-study'
+  | 'noun-core'
+  | 'noun-quiz';
 
 interface EnglishSectionProps {
   part: EnglishPart;
@@ -83,7 +93,9 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
       const extra =
         mod.id === 'gerund-participle'
           ? 'gerund participle infinitive verbal noun master english magic'
-          : '';
+          : mod.id === 'noun-determiner-article-number'
+            ? 'noun determiner article number countable uncountable singular plural master english magic preceptors'
+            : '';
       return (
         mod.title.toLowerCase().includes(q) ||
         mod.subtitle.toLowerCase().includes(q) ||
@@ -166,6 +178,42 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
     );
   }
 
+  if (subView === 'noun-lecture') {
+    return (
+      <NounLectureViewer
+        onBack={() => onChangeSubView('overview')}
+        onOpenStudy={() => onChangeSubView('noun-study')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('noun-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'noun-study') {
+    const mod = ENGLISH_GRAMMAR_MODULES[3];
+    return (
+      <McqStudyViewer
+        topic="noun-determiner-article-number"
+        title={mod.title}
+        subtitle={`${mod.source} · ${mod.totalQuestions} MCQs`}
+        onBack={() => {
+          onSyncStats();
+          onChangeSubView('overview');
+        }}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('noun-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   if (subView === 'preposition-core') {
     const mod = ENGLISH_GRAMMAR_MODULES[0];
     return (
@@ -237,6 +285,39 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
     );
   }
 
+  if (subView === 'noun-core') {
+    const mod = ENGLISH_GRAMMAR_MODULES[3];
+    return (
+      <TopicCoreRulesViewer
+        topic="noun-determiner-article-number"
+        title={mod.title}
+        subtitle={`${mod.source} · ${mod.totalQuestions} Qs → Core Rules`}
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('noun-quiz');
+        }}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'noun-quiz') {
+    const mod = ENGLISH_GRAMMAR_MODULES[3];
+    return (
+      <NativeQuizViewer
+        activeModule={mod}
+        topic="noun-determiner-article-number"
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   const activeQuizModule =
     subView === 'preposition'
       ? ENGLISH_GRAMMAR_MODULES[0]
@@ -281,7 +362,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
             kind="folder"
             icon={<Folder className="h-4 w-4" />}
             title="English Grammar"
-            subtitle={`3 topics · ${totalQuestions} Qs · Preposition, Sentence Transformation, Gerund and Participle`}
+            subtitle={`4 topics · ${totalQuestions} Qs · Preposition, Sentence, Gerund & Noun/Det/Article/Number`}
             rightLabel={`${totalQuestions} Qs`}
             progressPercent={grammarCompletion}
             onClick={() => {
@@ -336,30 +417,33 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
         (() => {
           const st = statsByQuiz[selectedTopicMeta.id];
           const isGerund = selectedTopicMeta.id === 'gerund-participle';
-          const topicKey = isGerund
-            ? 'gerund-participle'
-            : selectedTopicMeta.id === 'preposition'
-              ? 'preposition'
-              : 'sentence';
+          const isNoun = selectedTopicMeta.id === 'noun-determiner-article-number';
+          const topicKey = selectedTopicMeta.id;
           const coreCount = getTopicConceptSummary(topicKey).totalConcepts;
           const studyView: EnglishSubView =
             selectedTopicMeta.id === 'preposition'
               ? 'preposition-study'
               : isGerund
                 ? 'gerund-study'
-                : 'sentence-study';
+                : isNoun
+                  ? 'noun-study'
+                  : 'sentence-study';
           const coreView: EnglishSubView =
             selectedTopicMeta.id === 'preposition'
               ? 'preposition-core'
               : isGerund
                 ? 'gerund-core'
-                : 'sentence-core';
+                : isNoun
+                  ? 'noun-core'
+                  : 'sentence-core';
           const quizView: EnglishSubView =
             selectedTopicMeta.id === 'preposition'
               ? 'preposition'
               : isGerund
                 ? 'gerund-quiz'
-                : 'sentence';
+                : isNoun
+                  ? 'noun-quiz'
+                  : 'sentence';
           const statusText = st.hasActiveBatch
             ? `Batch in progress (${st.activeBatchPos}/${st.activeBatchTotal})`
             : st.answered > 0
@@ -414,9 +498,13 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                     kind="file"
                     icon={<BookText className="h-4 w-4" />}
                     title="Rules & Notes"
-                    subtitle="7 positions, comparison table & tricks"
+                    subtitle={
+                      isNoun
+                        ? 'Noun kinds, PAD trick, Determiners, Articles & Number plurals'
+                        : '7 positions, comparison table & tricks'
+                    }
                     rightLabel="Lecture"
-                    onClick={() => onChangeSubView('gerund-lecture')}
+                    onClick={() => onChangeSubView(isNoun ? 'noun-lecture' : 'gerund-lecture')}
                   />
                 )}
                 <ExplorerRow
@@ -475,7 +563,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Preposition, Sentence Transformation, Gerund and Participle..."
+              placeholder="Search Preposition, Sentence, Gerund, Noun, Determiner, Article & Number..."
               aria-label="Search English Grammar topics"
               className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0099FF] focus:outline-none dark:border-[#262a34] dark:bg-[#1b1e24] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8]"
             />
@@ -499,13 +587,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
             <ExplorerList>
               {filteredModules.map((mod: QuizModuleMeta, idx: number) => {
                 const st = statsByQuiz[mod.id];
-                const coreCount = getTopicConceptSummary(
-                  mod.id === 'gerund-participle'
-                    ? 'gerund-participle'
-                    : mod.id === 'preposition'
-                      ? 'preposition'
-                      : 'sentence'
-                ).totalConcepts;
+                const coreCount = getTopicConceptSummary(mod.id).totalConcepts;
                 const itemCount = mod.hasLecture ? 4 : 3;
 
                 return (
@@ -521,11 +603,12 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                     onClick={() => {
                       onSyncStats();
                       onChangeTopic(
-                        mod.id === 'preposition'
-                          ? 'preposition'
-                          : mod.id === 'sentence'
-                            ? 'sentence'
-                            : 'gerund-participle'
+                        mod.id === 'preposition' ||
+                          mod.id === 'sentence' ||
+                          mod.id === 'gerund-participle' ||
+                          mod.id === 'noun-determiner-article-number'
+                          ? mod.id
+                          : null
                       );
                     }}
                   />

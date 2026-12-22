@@ -34,6 +34,7 @@ import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NounLectureViewer } from './NounLectureViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
@@ -55,6 +56,7 @@ export type StudioActiveViewer =
       kind: 'lecture';
       quizId:
         | 'gerund-participle'
+        | 'noun-determiner-article-number'
         | 'sandhi'
         | 'math-exponent'
         | 'bank-math-exponent'
@@ -142,6 +144,16 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           subtitle: '7 positions, infinitive, comparison table & tricks',
           rightLabel: 'Notes',
           onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'gerund-participle' }),
+        });
+      } else if (mod.id === 'noun-determiner-article-number') {
+        files.push({
+          id: 'lecture',
+          kind: 'file',
+          icon: <BookText className="h-4 w-4" />,
+          title: 'Rules & Notes',
+          subtitle: 'Noun kinds, PAD trick, Determiners, Articles & Number plurals',
+          rightLabel: 'Lecture',
+          onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'noun-determiner-article-number' }),
         });
       } else if (mod.id === 'sandhi') {
         files.push(
@@ -305,7 +317,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             id: m.id,
             kind: 'folder',
             icon:
-              m.id === 'gerund-participle' ? (
+              m.id === 'gerund-participle' || m.id === 'noun-determiner-article-number' ? (
                 <Layers className="h-4 w-4" />
               ) : m.id === 'sentence' ? (
                 <FileText className="h-4 w-4" />
@@ -568,6 +580,22 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             onStartQuiz={() => {
               onSyncStats();
               onOpenViewer({ kind: 'quiz', quizId: 'gerund-participle' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={onToggleTheme}
+          />
+        );
+      }
+      if (activeViewer.quizId === 'noun-determiner-article-number') {
+        return (
+          <NounLectureViewer
+            onBack={() => onOpenViewer(null)}
+            onOpenStudy={() =>
+              onOpenViewer({ kind: 'study', quizId: 'noun-determiner-article-number' })
+            }
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
             }}
             isDarkActive={isDarkActive}
             onToggleTheme={onToggleTheme}

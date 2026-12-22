@@ -4,6 +4,7 @@ import {
   BookOpen,
   BookText,
   CheckSquare,
+  ClipboardCheck,
   Eye,
   Layers,
   ListOrdered,
@@ -25,13 +26,15 @@ export type StudioActionTarget =
       kind: 'lecture';
       quizId:
         | 'gerund-participle'
+        | 'noun-determiner-article-number'
         | 'sandhi'
         | 'math-exponent'
         | 'bank-math-exponent'
         | 'math-logarithm';
     }
   | { kind: 'book-2012' }
-  | { kind: 'p2a-subject'; subjectId: string };
+  | { kind: 'p2a-subject'; subjectId: string }
+  | { kind: 'model-exam' };
 
 interface PaletteEntry {
   id: string;
@@ -39,7 +42,7 @@ interface PaletteEntry {
   title: string;
   subtitle: string;
   keywords: string;
-  icon: 'study' | 'core' | 'quiz' | 'lecture' | 'book' | 'p2a';
+  icon: 'study' | 'core' | 'quiz' | 'lecture' | 'book' | 'p2a' | 'exam';
   target: StudioActionTarget;
 }
 
@@ -68,7 +71,17 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
   }, [open]);
 
   const allEntries = useMemo<PaletteEntry[]>(() => {
-    const items: PaletteEntry[] = [];
+    const items: PaletteEntry[] = [
+      {
+        id: 'model-test-100',
+        group: 'Model Test Series',
+        title: '100 Marks Model Tests — Model Test 1, 2, 3...',
+        subtitle: 'Full-syllabus shuffled exams · Unanswered questions only (no repeat)',
+        keywords: 'model test exam 100 marks mock full syllabus shuffled non repeating',
+        icon: 'exam',
+        target: { kind: 'model-exam' },
+      },
+    ];
 
     for (const mod of ALL_QUIZ_MODULES) {
       const topicSummary = getTopicConceptSummary(mod.id);
@@ -85,6 +98,7 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
 
       if (
         mod.id === 'gerund-participle' ||
+        mod.id === 'noun-determiner-article-number' ||
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
@@ -213,6 +227,8 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         return <CheckSquare className="h-4 w-4" />;
       case 'p2a':
         return <ListOrdered className="h-4 w-4" />;
+      case 'exam':
+        return <ClipboardCheck className="h-4 w-4" />;
     }
   };
 

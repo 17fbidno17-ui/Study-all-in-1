@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "575752678296",
+    "project_id": "study-all-in-one",
+    "storage_bucket": "study-all-in-one.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:575752678296:android:a733608c426bdfe41d99ed",
+        "android_client_info": {
+          "package_name": "com.studyportal.english2ndpaper"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "575752678296-4t1nj4lkih2es2u9hsfjvpvddrm2tis0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.studyportal.english2ndpaper",
+            "certificate_hash": "bde4253335721fe40f53978c6a4259612a5e2926"
+          }
+        },
+        {
+          "client_id": "575752678296-lud1sq3jjgp5t843o8lbf98af10c6omn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCivxtmrVBNGP9PBaJGlcsOwGxk0peLWaY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "575752678296-lud1sq3jjgp5t843o8lbf98af10c6omn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

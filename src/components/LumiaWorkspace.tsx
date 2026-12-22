@@ -10,6 +10,7 @@ import {
   Calculator,
   CheckSquare,
   ChevronRight,
+  ClipboardCheck,
   Eye,
   FileText,
   Home,
@@ -35,6 +36,7 @@ import lumiaSettingsArt from '../assets/images/lumia_settings_1797797934923.jpg'
 import lumiaThemeArt from '../assets/images/lumia_theme_1797797932712.jpg';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import {
   P2A_SUBJECTS,
   P2A_TOTAL_CONCEPTS,
@@ -56,7 +58,9 @@ import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
+import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { ProgressView } from './ProgressView';
 import { QuizViewer } from './QuizViewer';
@@ -71,6 +75,7 @@ export type LumiaScreen =
   | 'bangla'
   | 'math'
   | 'mental'
+  | 'exam'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -84,6 +89,8 @@ interface LumiaWorkspaceProps {
   onOpenViewer: (viewer: StudioActiveViewer) => void;
   p2aSubjectId: string | null;
   onSelectP2ASubject: (id: string | null) => void;
+  selectedModelTestNumber: number | null;
+  onSelectModelTestNumber: (testNumber: number | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -146,6 +153,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
   onOpenViewer,
   p2aSubjectId,
   onSelectP2ASubject,
+  selectedModelTestNumber,
+  onSelectModelTestNumber,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -190,6 +199,15 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     () => sumProgress(MENTAL_ABILITY_MODULES, statsByQuiz),
     [statsByQuiz]
   );
+  const modelTestSummary = useMemo(() => {
+    const store = readModelTestStore();
+    const sched = buildModelTestSchedule(store);
+    return {
+      totalTests: sched.entries.length,
+      unansweredPool: sched.unallocatedPoolCount,
+      completed: sched.completedCount,
+    };
+  }, [activeScreen, selectedModelTestNumber, totalAnswered]);
 
   const subjectContent = useMemo<{
     accent: string;
@@ -271,6 +289,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
 
       if (
         mod.id === 'gerund-participle' ||
+        mod.id === 'noun-determiner-article-number' ||
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
@@ -283,13 +302,15 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
           subtitle:
             mod.id === 'gerund-participle'
               ? 'gerund vs participle structured guide'
-              : mod.id === 'sandhi'
-                ? 'স্বর, ব্যঞ্জন ও বিসর্গ সন্ধি'
-                : mod.id === 'math-logarithm'
-                  ? 'লগারিদমের সূত্র ও সমাধান'
-                  : mod.id === 'bank-math-exponent'
-                    ? 'index laws, k-method & bibm patterns'
-                    : 'সূচকের নিয়মাবলি ও কৌশল',
+              : mod.id === 'noun-determiner-article-number'
+                ? 'noun, determiner, article & number guide'
+                : mod.id === 'sandhi'
+                  ? 'স্বর, ব্যঞ্জন ও বিসর্গ সন্ধি'
+                  : mod.id === 'math-logarithm'
+                    ? 'লগারিদমের সূত্র ও সমাধান'
+                    : mod.id === 'bank-math-exponent'
+                      ? 'index laws, k-method & bibm patterns'
+                      : 'সূচকের নিয়মাবলি ও কৌশল',
           meta: 'guide',
           color: TILE_COLORS.lecture,
           icon: FileText,
@@ -330,7 +351,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             {
               id: 'grammar',
               title: 'grammar',
-              subtitle: 'preposition, sentence & gerund-participle',
+              subtitle: 'preposition, sentence, gerund & noun/det/art/num',
               meta: `${englishStats.completion}%`,
               color: TILE_COLORS.english,
               icon: BookOpenCheck,
@@ -388,7 +409,10 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
               subtitle: `${mod.source} · ${s.answered}/${mod.totalQuestions} done`,
               meta: `${s.completion}%`,
               color: TILE_COLORS.english,
-              icon: mod.id === 'gerund-participle' ? FileText : CheckSquare,
+              icon:
+                mod.id === 'gerund-participle' || mod.id === 'noun-determiner-article-number'
+                  ? FileText
+                  : CheckSquare,
               progressPercent: s.completion,
               onClick: () => onChangeFolder('english', { part: 'grammar', topic: mod.id }),
             };
@@ -694,6 +718,26 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
           />
         );
       }
+      if (mod.id === 'noun-determiner-article-number') {
+        return (
+          <NounLectureViewer
+            onBack={() => {
+              onSyncStats();
+              onOpenViewer(null);
+            }}
+            onOpenStudy={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'study', quizId: 'noun-determiner-article-number' });
+            }}
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
       if (mod.id === 'sandhi') {
         return (
           <SandhiLectureViewer
@@ -819,7 +863,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     );
   }
 
-  const isInsideP2ADeep = activeScreen === 'p2a' && p2aSubjectId !== null;
+  const isInsideDeep =
+    (activeScreen === 'p2a' && p2aSubjectId !== null) ||
+    (activeScreen === 'exam' && selectedModelTestNumber !== null);
 
   const pivotTabs: { id: LumiaScreen; label: string }[] = [
     { id: 'home', label: 'start' },
@@ -827,6 +873,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     { id: 'bangla', label: 'bangla' },
     { id: 'math', label: 'math' },
     { id: 'mental', label: 'mental' },
+    { id: 'exam', label: 'model test' },
     { id: 'p2a', label: 'p2a' },
     { id: 'progress', label: 'progress' },
     { id: 'developer', label: 'settings' },
@@ -834,7 +881,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
 
   const handleScreenTap = (next: LumiaScreen) => {
     onSyncStats();
-    if (next === 'p2a' && activeScreen === 'p2a') {
+    if (next === 'exam' && activeScreen === 'exam') {
+      onSelectModelTestNumber(null);
+    } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
     } else if (
       next === activeScreen &&
@@ -859,11 +908,11 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
       {/* Main Panorama Canvas */}
       <div
         className={`mx-auto flex w-full max-w-[1180px] flex-1 flex-col ${
-          isInsideP2ADeep ? '' : 'px-4 pt-4 pb-24 sm:px-6 sm:pt-6'
+          isInsideDeep ? '' : 'px-4 pt-4 pb-24 sm:px-6 sm:pt-6'
         }`}
       >
         {/* Minimal Metro Status Kicker + Peeking Pivot Bar */}
-        {!isInsideP2ADeep && (
+        {!isInsideDeep && (
           <header className="mb-5 sm:mb-6">
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--lumia-muted)]">
               <button
@@ -911,7 +960,15 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
 
         {/* Active Metro Stage */}
         <main className="flex flex-1 flex-col">
-          {activeScreen === 'p2a' ? (
+          {activeScreen === 'exam' ? (
+            <ModelTestSection
+              selectedTestNumber={selectedModelTestNumber}
+              onSelectTestNumber={onSelectModelTestNumber}
+              onSyncStats={onSyncStats}
+              isDarkActive={isDarkActive}
+              onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+            />
+          ) : activeScreen === 'p2a' ? (
             <P2ASuggestionSection
               selectedSubjectId={p2aSubjectId}
               onSelectSubject={onSelectP2ASubject}
@@ -1019,7 +1076,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                         {englishStats.accuracy}%
                       </div>
                       <div className="mt-1 text-[11px] text-white/90">
-                        preposition · gerund · sentence
+                        preposition · gerund · noun · sentence
                       </div>
                     </div>
                   </div>
@@ -1297,7 +1354,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                 type="button"
                 onClick={() => handleScreenTap('p2a')}
                 style={{ animationDelay: '220ms' }}
-                className="lumia-flip-scene lumia-stagger group col-span-4 min-h-[156px] text-left text-white md:min-h-[186px]"
+                className="lumia-flip-scene lumia-stagger group col-span-4 min-h-[156px] text-left text-white md:col-span-3 md:min-h-[186px]"
               >
                 <div
                   className="lumia-flip-inner lumia-flip-auto"
@@ -1380,12 +1437,96 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                 </div>
               </button>
 
+              {/* FLIPPING MODEL TEST TILE: Mango */}
+              <button
+                type="button"
+                onClick={() => handleScreenTap('exam')}
+                style={{ animationDelay: '245ms' }}
+                className="lumia-flip-scene lumia-stagger group col-span-2 min-h-[152px] text-left text-white md:col-span-3 md:min-h-[186px]"
+              >
+                <div
+                  className="lumia-flip-inner lumia-flip-auto"
+                  style={
+                    { '--flip-dur': '9.6s', '--flip-delay': '6.2s' } as React.CSSProperties
+                  }
+                >
+                  <div
+                    style={{
+                      backgroundColor: TILE_COLORS.continue,
+                      backgroundImage: 'linear-gradient(135deg, #fa6800 0%, #e04d00 55%, #b83a00 100%)',
+                    }}
+                    className="lumia-flip-face p-3.5 md:p-4"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 140 140"
+                      className="pointer-events-none absolute -right-5 -bottom-5 h-36 w-36 text-white/18 transition-transform duration-500 ease-out group-hover:scale-110"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <circle cx="70" cy="70" r="54" />
+                      <circle cx="70" cy="70" r="36" strokeDasharray="6 4" />
+                      <circle cx="70" cy="70" r="18" />
+                      <polyline points="54,70 66,82 88,58" strokeWidth="4" />
+                    </svg>
+                    <div className="relative z-10 flex w-full items-start justify-between">
+                      <ClipboardCheck className="h-6 w-6 stroke-[2]" />
+                      <span className="text-3xl font-extralight leading-none tabular-nums md:text-4xl">
+                        100<span className="text-sm">M</span>
+                      </span>
+                    </div>
+                    <div className="relative z-10 w-full">
+                      <div className="text-lg font-medium leading-tight">model test</div>
+                      <div className="mt-0.5 text-[11px] text-white/90 tabular-nums">
+                        {modelTestSummary.totalTests} sets · shuffled · no repeat
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: '#cf4c00',
+                      backgroundImage: 'linear-gradient(135deg, #cf4c00 0%, #993200 100%)',
+                    }}
+                    className="lumia-flip-face lumia-flip-back p-3.5 md:p-4"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 120 120"
+                      className="pointer-events-none absolute right-2 top-2 h-24 w-24 text-white/20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.8"
+                    >
+                      <rect x="16" y="16" width="88" height="88" rx="4" />
+                      <line x1="30" y1="40" x2="90" y2="40" />
+                      <line x1="30" y1="60" x2="90" y2="60" />
+                      <line x1="30" y1="80" x2="72" y2="80" />
+                    </svg>
+                    <div className="relative z-10 flex w-full items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/90">
+                        pool ready
+                      </span>
+                      <ClipboardCheck className="h-5 w-5 text-white/85 stroke-[2]" />
+                    </div>
+                    <div className="relative z-10 w-full">
+                      <div className="text-3xl font-extralight leading-none tabular-nums md:text-4xl">
+                        {modelTestSummary.unansweredPool}
+                      </div>
+                      <div className="mt-1 text-[11px] text-white/90 tabular-nums">
+                        unanswered qs · {modelTestSummary.completed} finished
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </button>
+
               {/* FLIPPING PROGRESS TILE: Lime */}
               <button
                 type="button"
                 onClick={() => handleScreenTap('progress')}
                 style={{ animationDelay: '275ms' }}
-                className="lumia-flip-scene lumia-stagger group col-span-2 min-h-[152px] text-left text-white md:col-span-4 md:min-h-[186px]"
+                className="lumia-flip-scene lumia-stagger group col-span-2 min-h-[152px] text-left text-white md:col-span-2 md:min-h-[186px]"
               >
                 <div
                   className="lumia-flip-inner lumia-flip-auto"
@@ -1466,8 +1607,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                 </div>
               </button>
 
-              {/* 4 COMPACT ILLUSTRATED METRO UTILITY TILES (2x2 mobile, 4x1 full-width desktop strip) */}
-              <div className="col-span-2 grid grid-cols-2 gap-2.5 sm:gap-3 md:col-span-8 md:grid-cols-4">
+              {/* 4 COMPACT ILLUSTRATED METRO UTILITY TILES (4x1 full-width mobile & desktop strip) */}
+              <div className="col-span-4 grid grid-cols-4 gap-2.5 sm:gap-3 md:col-span-8">
                 <button
                   type="button"
                   onClick={() => setPaletteOpen(true)}
@@ -1712,7 +1853,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
       </div>
 
       {/* Authentic Windows Phone Flat Bottom Application Bar */}
-      {!isInsideP2ADeep && (
+      {!isInsideDeep && (
         <footer
           aria-label="Lumia application bar"
           className="fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[var(--lumia-border)] bg-[var(--lumia-appbar)] pb-safe"

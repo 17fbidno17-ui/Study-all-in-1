@@ -117,6 +117,12 @@ function msgFor(pct: number, topic: McqTopic): string {
     if (pct >= 50) return 'Good effort! Check the 2 Golden Identification Tricks in Rules & Notes.';
     return 'Keep practicing — revise the Gerund vs Participle comparison table and try again.';
   }
+  if (topic === 'noun-determiner-article-number') {
+    if (pct >= 90) return 'Outstanding mastery of Noun, Determiner, Article & Number!';
+    if (pct >= 75) return 'Great score! Review any missed explanations in MCQ Study to lock it in.';
+    if (pct >= 50) return 'Good effort! Revise the PAD trick, Determiner table, and Number endings in Lecture.';
+    return 'Keep practicing — review the Lecture & Rules sections and try again.';
+  }
   if (pct >= 90) return 'Outstanding preparation! Strong command of Exponent bank math.';
   if (pct >= 75) return 'Great job! Review the solutions for missed questions to master the chapter.';
   if (pct >= 50) return 'Good effort! Revise the Working Tools and patterns in Lecture.';
