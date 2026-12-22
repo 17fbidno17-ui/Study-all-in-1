@@ -487,7 +487,7 @@ export async function restoreProgressFromCloud(
   }
 }
 
-const SIGN_IN_TIMEOUT_MS = 15_000;
+const SIGN_IN_TIMEOUT_MS = 60_000;
 
 export async function signInWithGoogleDeveloperOnly(): Promise<void> {
   if (explicitSignInInProgress) return;
@@ -504,7 +504,7 @@ export async function signInWithGoogleDeveloperOnly(): Promise<void> {
 
       if (Capacitor.isNativePlatform()) {
         const nativeOptions: SignInWithGoogleOptions & { serverClientId?: string } = {
-          useCredentialManager: false,
+          useCredentialManager: true,
           serverClientId: NATIVE_GOOGLE_SERVER_CLIENT_ID,
         };
         const result = await FirebaseAuthentication.signInWithGoogle(nativeOptions);
@@ -531,7 +531,7 @@ export async function signInWithGoogleDeveloperOnly(): Promise<void> {
 
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutId = window.setTimeout(() => {
-        reject(new Error('Google Sign-In timed out after 15 seconds. Please try again.'));
+        reject(new Error('Google Sign-In timed out after 60 seconds. Please try again.'));
       }, SIGN_IN_TIMEOUT_MS);
     });
 
