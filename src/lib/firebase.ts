@@ -1,7 +1,10 @@
+import { Capacitor } from '@capacitor/core';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
   GoogleAuthProvider,
   setPersistence,
 } from 'firebase/auth';
@@ -36,9 +39,12 @@ export const firebaseConfig = {
 };
 
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+// Inside the Android app, getAuth() can leave sign-in hanging, so set persistence up directly
+export const auth = Capacitor.isNativePlatform()
+  ? initializeAuth(app, { persistence: indexedDBLocalPersistence })
+  : getAuth(app);
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
   void setPersistence(auth, browserLocalPersistence).catch(() => {
     // Fallback gracefully if IndexedDB persistence is restricted
   });

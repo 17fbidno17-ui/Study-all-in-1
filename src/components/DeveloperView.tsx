@@ -20,12 +20,12 @@ import {
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
   getCloudSyncState,
-  signInWithGoogleDeveloperOnly,
   signOutDeveloperOnly,
   subscribeCloudSyncState,
   syncLocalProgressToCloud,
   type CloudSyncState,
 } from '../lib/cloudSync';
+import { LoginPage } from './LoginPage';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700';
@@ -49,6 +49,8 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
 }) => {
   const isOnline = useOnlineStatus();
   const [cloudState, setCloudState] = useState<CloudSyncState>(() => getCloudSyncState());
+
+  const [showLogin, setShowLogin] = useState(false);
 
   useEffect(() => {
     return subscribeCloudSyncState(setCloudState);
@@ -215,12 +217,12 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Cloud Backup &amp; Google Sync
+                Cloud Backup
               </h2>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 {cloudState.user
                   ? 'Your answered questions, completed tests, scores, and settings sync silently in the background.'
-                  : 'Optional: Sign in with Google to back up your progress to the cloud and restore it after reinstalling. Offline mode continues to work normally.'}
+                  : 'Optional: Log in to back up your progress to the cloud and restore it after reinstalling. Offline mode continues to work normally.'}
               </p>
             </div>
           </div>
@@ -228,32 +230,17 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
           {!cloudState.user && (
             <button
               type="button"
-              disabled={cloudState.busy}
-              onClick={() => void signInWithGoogleDeveloperOnly()}
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#313644] dark:bg-[#111318] dark:text-slate-100 dark:hover:bg-[#262a34]"
+              onClick={() => setShowLogin(true)}
+              className="min-h-[42px] shrink-0 rounded-xl bg-[#0099FF] px-5 py-2 text-sm font-semibold text-white"
             >
-              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                />
-              </svg>
-              <span>{cloudState.busy ? 'Signing in…' : 'Sign in with Google'}</span>
+              Log in / Sign up
             </button>
           )}
         </div>
+
+        {showLogin && !cloudState.user && (
+          <LoginPage cloudState={cloudState} onClose={() => setShowLogin(false)} />
+        )}
 
         {cloudState.user && (
           <div className="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#262a34] dark:bg-[#111318]">
@@ -261,7 +248,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               {cloudState.user.photoURL ? (
                 <img
                   src={cloudState.user.photoURL}
-                  alt={cloudState.user.displayName || 'Google user'}
+                  alt={cloudState.user.displayName || 'User'}
                   referrerPolicy="no-referrer"
                   className="h-10 w-10 shrink-0 rounded-full object-cover border border-slate-200 dark:border-[#313644]"
                 />
@@ -276,7 +263,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               )}
               <div className="min-w-0">
                 <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {cloudState.user.displayName || 'Google Account'}
+                  {cloudState.user.displayName || 'My account'}
                 </div>
                 <div className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {cloudState.user.email || cloudState.user.uid}
