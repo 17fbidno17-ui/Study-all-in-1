@@ -39,6 +39,16 @@ const P2A_KEYS = [
 ];
 
 const SYNC_DEBOUNCE_MS = 1200;
+const CLOUD_TIMEOUT_MS = 20_000;
+const CLOUD_NO_RESPONSE =
+  'Signed in, but the cloud database did not respond. Check that Firestore is created.';
+
+function withTimeout<T>(task: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const id = setTimeout(() => reject(new Error(message)), ms);
+    task.then(resolve, reject).finally(() => clearTimeout(id));
+  });
+}
 
 export interface CloudSyncState {
   authReady: boolean;
@@ -303,6 +313,11 @@ export async function syncLocalProgressToCloud(force = false): Promise<boolean> 
   const user = auth.currentUser;
   if (!user || isRestoringFromCloud) return false;
 
+  // Never upload over a cloud backup that has not been read on this device yet
+  if (!force && readCloudMeta()?.uid !== user.uid) {
+    return restoreProgressFromCloud(user);
+  }
+
   if (inFlightSync) {
     return inFlightSync;
   }
@@ -323,14 +338,14 @@ export async function syncLocalProgressToCloud(force = false): Promise<boolean> 
     const docPath = progressDocPath(user.uid);
     const now = Date.now();
     try {
-      await setDoc(progressDocRef(user.uid), {
+      await withTimeout(setDoc(progressDocRef(user.uid), {
         data,
         updatedAt: serverTimestamp(),
         clientUpdatedAt: now,
         appId: APP_ID,
         email: user.email ?? null,
         keyCount: Object.keys(data).length,
-      });
+      }), CLOUD_TIMEOUT_MS, CLOUD_NO_RESPONSE);
 
       lastSyncedHash = hash;
       syncState.lastSyncedAt = now;
@@ -397,12 +412,14 @@ export async function restoreProgressFromCloud(
   try {
     let snap;
     try {
-      snap = await getDocFromServer(progressDocRef(user.uid));
+      snap = await withTimeout(
+        getDocFromServer(progressDocRef(user.uid)), CLOUD_TIMEOUT_MS, CLOUD_NO_RESPONSE);
     } catch (serverErr) {
       if (isPermissionDeniedError(serverErr)) {
         throw serverErr;
       }
-      snap = await getDoc(progressDocRef(user.uid));
+      snap = await withTimeout(
+        getDoc(progressDocRef(user.uid)), CLOUD_TIMEOUT_MS, CLOUD_NO_RESPONSE);
     }
 
     if (!snap.exists()) {
@@ -417,8 +434,7 @@ export async function restoreProgressFromCloud(
     const payload = snap.data() as CloudProgressDocument | undefined;
     const cloudData = payload?.data;
     if (!cloudData || typeof cloudData !== 'object' || Object.keys(cloudData).length === 0) {
-      syncState.syncing = false;
-      emitState();
+      await syncLocalProgressToCloud(true);
       return false;
     }
 
@@ -496,57 +512,43 @@ export async function signInWithGoogleDeveloperOnly(): Promise<void> {
   syncState.error = null;
   emitState();
 
-  let timeoutId: number | null = null;
-
+  let signedInUser: User | null = null;
   try {
-    const runSignInFlow = async (): Promise<void> => {
-      let signedInUser: User | null = null;
-
-      if (Capacitor.isNativePlatform()) {
-        const nativeOptions: SignInWithGoogleOptions & { serverClientId?: string } = {
-          useCredentialManager: true,
-          serverClientId: NATIVE_GOOGLE_SERVER_CLIENT_ID,
-        };
-        const result = await FirebaseAuthentication.signInWithGoogle(nativeOptions);
-        const idToken = result.credential?.idToken;
-        if (!idToken) {
-          throw new Error(
-            'Native Google Sign-In completed without an idToken (result.credential?.idToken missing).'
-          );
-        }
-        const credential = GoogleAuthProvider.credential(idToken);
-        const userCred = await signInWithCredential(auth, credential);
-        signedInUser = userCred.user;
-      } else {
-        const userCred = await signInWithPopup(auth, googleProvider);
-        signedInUser = userCred.user;
+    if (Capacitor.isNativePlatform()) {
+      const nativeOptions: SignInWithGoogleOptions & { serverClientId?: string } = {
+        useCredentialManager: true,
+        serverClientId: NATIVE_GOOGLE_SERVER_CLIENT_ID,
+      };
+      const result = await withTimeout(
+        FirebaseAuthentication.signInWithGoogle(nativeOptions),
+        SIGN_IN_TIMEOUT_MS,
+        'Step 1 failed: Google account picker did not respond.'
+      );
+      const idToken = result.credential?.idToken;
+      if (!idToken) {
+        throw new Error('Step 1 failed: Google did not return an ID token.');
       }
-
-      if (signedInUser) {
-        syncState.user = signedInUser;
-        emitState();
-        await restoreProgressFromCloud(signedInUser, { isExplicitSignIn: true });
-      }
-    };
-
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      timeoutId = window.setTimeout(() => {
-        reject(new Error('Google Sign-In timed out after 60 seconds. Please try again.'));
-      }, SIGN_IN_TIMEOUT_MS);
-    });
-
-    await Promise.race([runSignInFlow(), timeoutPromise]);
+      const userCred = await withTimeout(
+        signInWithCredential(auth, GoogleAuthProvider.credential(idToken)),
+        CLOUD_TIMEOUT_MS,
+        'Step 2 failed: Firebase login did not respond.'
+      );
+      signedInUser = userCred.user;
+    } else {
+      signedInUser = (await signInWithPopup(auth, googleProvider)).user;
+    }
+    syncState.user = signedInUser;
   } catch (error) {
     syncState.error = formatExactErrorMessage(error);
-    emitState();
   } finally {
-    if (timeoutId !== null && typeof window !== 'undefined') {
-      window.clearTimeout(timeoutId);
-      timeoutId = null;
-    }
     explicitSignInInProgress = false;
     syncState.busy = false;
     emitState();
+  }
+
+  // Back up and restore in the background so the button never waits on the database
+  if (signedInUser) {
+    void restoreProgressFromCloud(signedInUser, { isExplicitSignIn: true });
   }
 }
 
