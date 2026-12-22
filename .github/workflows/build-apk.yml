@@ -33,7 +33,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
-          python3 -c '
+          python3 - << 'EOF'
           import os, re, shutil
 
           # Copy app icons into all Android mipmap densities
@@ -107,7 +107,7 @@ jobs:
               gradle = gradle + "\napply plugin: 'com.google.gms.google-services'\n"
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(gradle)
-          '
+          EOF
           npx cap sync android
 
       - name: Build and Sign Universal Release APK (v1 + v2 + v3)
