@@ -78,6 +78,15 @@ jobs:
                   "android/app/google-services.json",
               )
 
+          # Include the native Google Sign-In SDK in the Firebase Authentication plugin
+          vars_path = "android/variables.gradle"
+          with open(vars_path, "r", encoding="utf-8") as f:
+              variables = f.read()
+          if "rgcfaIncludeGoogle" not in variables:
+              variables = variables.replace("ext {", "ext {\n    rgcfaIncludeGoogle = true", 1)
+              with open(vars_path, "w", encoding="utf-8") as f:
+                  f.write(variables)
+
           root_gradle_path = "android/build.gradle"
           if os.path.exists(root_gradle_path):
               with open(root_gradle_path, "r", encoding="utf-8") as f:
@@ -116,10 +125,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
           cd ..
-          keytool -genkeypair -v -keystore release.keystore -alias studyportal \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass studyportal123 -keypass studyportal123 \
-            -dname "CN=StudyAllIn1,O=StudyAllIn1,C=BD"
+          # Reuse the existing keystore; create one only if it is missing
+          if [ ! -f release.keystore ]; then
+            keytool -genkeypair -v -keystore release.keystore -alias studyportal \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass studyportal123 -keypass studyportal123 \
+              -dname "CN=StudyAllIn1,O=StudyAllIn1,C=BD"
+          fi
+          # Print this key's fingerprints so they can be added in Firebase
+          keytool -list -v -keystore release.keystore -alias studyportal \
+            -storepass studyportal123 | grep -E "SHA1:|SHA256:"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -f -p 4 \
             android/app/build/outputs/apk/release/app-release-unsigned.apk \
