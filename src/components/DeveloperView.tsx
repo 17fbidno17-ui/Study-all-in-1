@@ -12,6 +12,7 @@ import {
   MonitorSmartphone,
   Moon,
   RefreshCw,
+  Smartphone,
   Sparkles,
   Square,
   Sun,
@@ -27,7 +28,7 @@ import {
 } from '../lib/cloudSync';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia';
+export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700';
 
 interface DeveloperViewProps {
   themeMode: ThemeMode;
@@ -100,6 +101,14 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
         'Windows Phone 8.1 flat live tiles, pure OLED black/white canvas, 0px sharp corners, lowercase panorama headers & circular app bar.',
       icon: Square,
     },
+    {
+      id: 'nokia2700',
+      name: 'Nokia 2700 Classic',
+      badge: 'Series 40 UI',
+      description:
+        'Retro Nokia S40 3x3 icon menu, active standby clock & signal bar, blue highlight strips, and 3-softkey bar.',
+      icon: Smartphone,
+    },
   ];
 
   const accentGradient =
@@ -111,7 +120,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
           ? 'from-[#f1724d] to-[#c984d8]'
           : uiMode === 'lumia'
             ? 'from-[#1ba1e2] to-[#0050ef]'
-            : 'from-[#0099FF] to-[#12B7F5]';
+            : uiMode === 'nokia2700'
+              ? 'from-[#124191] to-[#1e64c8]'
+              : 'from-[#0099FF] to-[#12B7F5]';
 
   const avatarBg =
     uiMode === 'studio'
@@ -122,7 +133,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
           ? 'aura-orb'
           : uiMode === 'lumia'
             ? 'bg-[#1ba1e2]'
-            : 'bg-[#0099FF]';
+            : uiMode === 'nokia2700'
+              ? 'bg-[#124191]'
+              : 'bg-[#0099FF]';
 
   const activeModeLabel =
     uiMode === 'studio'
@@ -133,7 +146,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
           ? 'Aura Glass'
           : uiMode === 'lumia'
             ? 'Nokia Lumia'
-            : 'Classic Explorer';
+            : uiMode === 'nokia2700'
+              ? 'Nokia 2700 Classic'
+              : 'Classic Explorer';
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:py-8">
@@ -163,11 +178,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             </div>
           </div>
 
-          <p className="mt-5 border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600 dark:border-[#262a34] dark:text-slate-300">
-            Built by <span className="font-semibold text-slate-900 dark:text-slate-100">Shahariar Hasan Shaon</span> to bring fast, offline-ready lectures and interactive quizzes across English, Bangla, Math, and Mental Ability into one study app.
-          </p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-[#262a34] dark:text-slate-300">
             <span className="font-semibold text-slate-800 dark:text-slate-100">Contact (WhatsApp):</span>
             <a
               href="https://wa.me/8801571056139"
@@ -195,7 +206,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                   ? 'bg-[#047857]/10 text-[#047857] dark:bg-[#10b981]/15 dark:text-[#34d399]'
                   : uiMode === 'aura'
                     ? 'bg-[#f1724d]/10 text-[#d95b3d] dark:bg-[#f1724d]/15 dark:text-[#ff9a7a]'
-                    : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                    : uiMode === 'nokia2700'
+                      ? 'bg-[#124191]/10 text-[#124191] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]'
+                      : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
               }`}
             >
               <Cloud className="h-5 w-5" />
@@ -329,7 +342,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               Interface Layout (UI Mode)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Switch anytime between Classic Explorer, Atelier Studio, PS5 Horizon, Aura Glass, and Nokia Lumia. All study progress stays synced.
+              Switch anytime between Classic Explorer, Atelier Studio, PS5 Horizon, Aura Glass, Nokia Lumia, and Nokia 2700 Classic. All study progress stays synced.
             </p>
           </div>
           <span
@@ -342,7 +355,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                     ? 'text-[#d95b3d] dark:text-[#ff9a7a]'
                     : uiMode === 'lumia'
                       ? 'text-[#1ba1e2] dark:text-[#38bdf8]'
-                      : 'text-[#0099FF] dark:text-[#38BDF8]'
+                      : uiMode === 'nokia2700'
+                        ? 'text-[#124191] dark:text-[#60a5fa]'
+                        : 'text-[#0099FF] dark:text-[#38BDF8]'
             }`}
           >
             Active: {activeModeLabel}
@@ -366,7 +381,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                     ? 'border-[#f1724d] bg-[#f1724d]/[0.08] dark:border-[#ff9a7a] dark:bg-[#f1724d]/[0.14]'
                     : opt.id === 'lumia'
                       ? 'border-[#1ba1e2] bg-[#1ba1e2]/[0.09] dark:border-[#1ba1e2] dark:bg-[#1ba1e2]/[0.16]'
-                      : 'border-[#0099FF] bg-[#0099FF]/[0.06] dark:border-[#38BDF8] dark:bg-[#38BDF8]/[0.1]';
+                      : opt.id === 'nokia2700'
+                        ? 'border-[#124191] bg-[#124191]/[0.08] dark:border-[#60a5fa] dark:bg-[#2563eb]/[0.16]'
+                        : 'border-[#0099FF] bg-[#0099FF]/[0.06] dark:border-[#38BDF8] dark:bg-[#38BDF8]/[0.1]';
             const iconBg =
               opt.id === 'studio'
                 ? active
@@ -384,9 +401,13 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                       ? active
                         ? 'bg-[#1ba1e2] text-white'
                         : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300'
-                      : active
-                        ? 'bg-[#0099FF] text-white'
-                        : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300';
+                      : opt.id === 'nokia2700'
+                        ? active
+                          ? 'bg-[#124191] text-white dark:bg-[#2563eb]'
+                          : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300'
+                        : active
+                          ? 'bg-[#0099FF] text-white'
+                          : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300';
 
             return (
               <button
@@ -420,7 +441,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                                 ? 'text-[#f1724d] dark:text-[#ff9a7a]'
                                 : opt.id === 'lumia'
                                   ? 'text-[#1ba1e2] dark:text-[#38bdf8]'
-                                  : 'text-[#0099FF] dark:text-[#38BDF8]'
+                                  : opt.id === 'nokia2700'
+                                    ? 'text-[#124191] dark:text-[#60a5fa]'
+                                    : 'text-[#0099FF] dark:text-[#38BDF8]'
                         }`}
                       />
                     )}
@@ -515,7 +538,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                           ? 'bg-white text-[#d95b3d] shadow-xs dark:bg-[#262a34] dark:text-[#ff9a7a]'
                           : uiMode === 'lumia'
                             ? 'bg-[#1ba1e2] text-white'
-                            : 'bg-white text-[#0099FF] shadow-xs dark:bg-[#262a34] dark:text-[#38BDF8]'
+                            : uiMode === 'nokia2700'
+                              ? 'bg-[#124191] text-white dark:bg-[#2563eb]'
+                              : 'bg-white text-[#0099FF] shadow-xs dark:bg-[#262a34] dark:text-[#38BDF8]'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >

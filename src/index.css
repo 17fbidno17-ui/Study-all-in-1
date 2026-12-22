@@ -1301,4 +1301,171 @@
   background-color: var(--lumia-bg) !important;
 }
 
+/* =====================================================================
+   NOKIA 2700 CLASSIC (SERIES 40 5TH EDITION) UI MODE
+   Crisp silver-blue S40 LCD, Royal Nokia Blue title bars & highlight strips,
+   classic 3x3 grid icon tiles, tabular clock, and 3-softkey footer
+   ===================================================================== */
+
+:root[data-ui="nokia2700"] {
+  --s40-bg: #e7eef6;
+  --s40-lcd: #ffffff;
+  --s40-surface: #f4f7fb;
+  --s40-surface-alt: #e3ecf7;
+  --s40-ink: #0f172a;
+  --s40-muted: #475569;
+  --s40-border: #b8c7dc;
+  --s40-blue: #124191;
+  --s40-blue-hi: #1d5fd1;
+  --s40-softkey: #d8e3f0;
+  --s40-chrome: #8fa3bd;
+}
+
+:root[data-ui="nokia2700"].dark {
+  --s40-bg: #0b1018;
+  --s40-lcd: #121a26;
+  --s40-surface: #182232;
+  --s40-surface-alt: #212f44;
+  --s40-ink: #f1f5f9;
+  --s40-muted: #94a3b8;
+  --s40-border: #2a3b55;
+  --s40-blue: #2563eb;
+  --s40-blue-hi: #3b82f6;
+  --s40-softkey: #101824;
+  --s40-chrome: #3b4f6e;
+}
+
+[data-ui="nokia2700"],
+[data-ui="nokia2700"] body {
+  background-color: var(--s40-bg) !important;
+  background-image: none !important;
+  color: var(--s40-ink);
+}
+
+/* Crisp Series 40 4px-6px bevel corners */
+[data-ui="nokia2700"] .s40-header-bar {
+  background: linear-gradient(180deg, #1d5fd1 0%, #124191 55%, #0c3170 100%);
+  border-bottom: 1px solid #092556;
+  color: #ffffff;
+}
+
+:root[data-ui="nokia2700"].dark .s40-header-bar {
+  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+  border-bottom: 1px solid #294578;
+}
+
+.s40-list-row {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.s40-list-row:hover,
+.s40-list-row:focus-visible {
+  background: linear-gradient(180deg, #2563eb 0%, #124191 100%) !important;
+  border-color: #0e3375 !important;
+  color: #ffffff !important;
+  outline: none;
+}
+
+.s40-list-row:hover .s40-row-muted,
+.s40-list-row:focus-visible .s40-row-muted {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.s40-grid-tile {
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.s40-grid-tile:hover,
+.s40-grid-tile:focus-visible,
+.s40-grid-tile[data-selected="true"] {
+  background: linear-gradient(180deg, #2563eb 0%, #124191 100%) !important;
+  border-color: #0e3375 !important;
+  color: #ffffff !important;
+  outline: none;
+}
+
+.s40-grid-tile:hover .s40-tile-sub,
+.s40-grid-tile:focus-visible .s40-tile-sub,
+.s40-grid-tile[data-selected="true"] .s40-tile-sub {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.s40-grid-tile:active {
+  transform: scale(0.97);
+}
+
+.s40-softkey-bar {
+  background: linear-gradient(180deg, var(--s40-surface-alt) 0%, var(--s40-softkey) 100%);
+  border-top: 1px solid var(--s40-border);
+}
+
+.s40-dpad-ok {
+  background: linear-gradient(180deg, #2563eb 0%, #124191 100%);
+  border: 2px solid var(--s40-chrome);
+  color: #ffffff;
+}
+
+.s40-dpad-ok:active {
+  transform: scale(0.96);
+}
+
+/* Deep-Viewer & Child Component Harmonization in Nokia 2700 Classic Mode */
+[data-ui="nokia2700"] .fixed.inset-0,
+[data-ui="nokia2700"] .min-h-dvh {
+  background-color: var(--s40-bg) !important;
+  background-image: none !important;
+}
+
+[data-ui="nokia2700"] .fixed.inset-0 > header,
+[data-ui="nokia2700"] header.sticky,
+[data-ui="nokia2700"] .sticky.top-0 {
+  background-color: var(--s40-lcd) !important;
+  border-bottom: 1px solid var(--s40-border) !important;
+}
+
+[data-ui="nokia2700"] main .bg-white,
+[data-ui="nokia2700"] .fixed.inset-0 .bg-white,
+[data-ui="nokia2700"] main .bg-\[\#f5f6fa\],
+[data-ui="nokia2700"] .fixed.inset-0 .bg-\[\#f5f6fa\] {
+  background-color: var(--s40-lcd) !important;
+}
+
+[data-ui="nokia2700"].dark main .dark\:bg-\[\#1b1e24\],
+[data-ui="nokia2700"].dark .fixed.inset-0 .dark\:bg-\[\#1b1e24\],
+[data-ui="nokia2700"].dark main .dark\:bg-\[\#111318\],
+[data-ui="nokia2700"].dark .fixed.inset-0 .dark\:bg-\[\#111318\],
+[data-ui="nokia2700"].dark main .dark\:bg-\[\#262a34\],
+[data-ui="nokia2700"].dark .fixed.inset-0 .dark\:bg-\[\#262a34\] {
+  background-color: var(--s40-lcd) !important;
+}
+
+[data-ui="nokia2700"] main .border,
+[data-ui="nokia2700"] .fixed.inset-0 .border,
+[data-ui="nokia2700"] main .border-slate-200,
+[data-ui="nokia2700"] main .border-slate-200\/80,
+[data-ui="nokia2700"] .fixed.inset-0 .border-slate-200\/80 {
+  border-color: var(--s40-border) !important;
+}
+
+[data-ui="nokia2700"] .bg-\[\#0099FF\],
+[data-ui="nokia2700"] main .bg-\[\#0099FF\],
+[data-ui="nokia2700"] .fixed.inset-0 .bg-\[\#0099FF\] {
+  background-color: var(--s40-blue) !important;
+  color: #ffffff !important;
+}
+
+[data-ui="nokia2700"] .text-\[\#0099FF\],
+[data-ui="nokia2700"] .text-\[\#0077CC\] {
+  color: var(--s40-blue) !important;
+}
+
+[data-ui="nokia2700"].dark .dark\:text-\[\#38BDF8\] {
+  color: #60a5fa !important;
+}
+
+[data-ui="nokia2700"] .fixed.inset-0 iframe {
+  background-color: var(--s40-bg) !important;
+}
+
+
 

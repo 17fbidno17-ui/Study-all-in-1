@@ -84,17 +84,69 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
       const isPs5 = uiAttr === 'ps5';
       const isAura = uiAttr === 'aura';
       const isLumia = uiAttr === 'lumia';
+      const isNokia2700 = uiAttr === 'nokia2700';
       const existing = doc.getElementById('ui-mode-iframe-skin');
       doc.getElementById('ps5-iframe-skin')?.remove();
 
-      if (!isPs5 && !isAura && !isLumia) {
+      if (!isPs5 && !isAura && !isLumia && !isNokia2700) {
         existing?.remove();
         return;
       }
 
       const styleEl = existing ?? doc.createElement('style');
       styleEl.id = 'ui-mode-iframe-skin';
-      styleEl.textContent = isLumia
+      styleEl.textContent = isNokia2700
+        ? `
+        :root, :root.light {
+          --bg: #eef3f9;
+          --card: #ffffff;
+          --text: #0f172a;
+          --muted: #475569;
+          --accent: #124191;
+          --picked: #1957b8;
+          --imp2: #124191;
+          --line: #b9c8db;
+        }
+        :root.dark {
+          --bg: #0b1019;
+          --card: #141d2b;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --accent: #3b82f6;
+          --picked: #2563eb;
+          --imp2: #60a5fa;
+          --line: #29384d;
+        }
+        *, *::before, *::after {
+          border-radius: 4px !important;
+          box-shadow: none !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        body {
+          background-color: var(--bg) !important;
+          background-image: none !important;
+          color: var(--text) !important;
+          font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif !important;
+        }
+        .card {
+          background: var(--card) !important;
+          border: 1px solid var(--line) !important;
+        }
+        .stat, .exams-line, .opt, .flag, .hard-btn, .btn.secondary {
+          background: var(--bg) !important;
+          border: 1px solid var(--line) !important;
+        }
+        .opt:hover {
+          border-color: var(--accent) !important;
+        }
+        .btn:not(.secondary) {
+          background: linear-gradient(180deg, #2563eb 0%, #124191 100%) !important;
+          color: #ffffff !important;
+          border: 1px solid #0e3375 !important;
+        }
+      `
+        : isLumia
         ? `
         :root, :root.light {
           --bg: #ffffff;
