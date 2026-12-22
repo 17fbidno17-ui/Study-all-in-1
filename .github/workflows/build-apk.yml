@@ -33,6 +33,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
+          cp google-services.json android/app/google-services.json
           python3 -c '
           import os, re, shutil
 
@@ -93,10 +94,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
           cd ..
-          keytool -genkeypair -v -keystore release.keystore -alias studyportal \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass studyportal123 -keypass studyportal123 \
-            -dname "CN=StudyAllIn1,O=StudyAllIn1,C=BD"
+          
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -f -p 4 \
             android/app/build/outputs/apk/release/app-release-unsigned.apk \
