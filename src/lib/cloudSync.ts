@@ -1,5 +1,8 @@
 import { Capacitor } from '@capacitor/core';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import {
+  FirebaseAuthentication,
+  type SignInWithGoogleOptions,
+} from '@capacitor-firebase/authentication';
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -26,6 +29,8 @@ import {
 } from './firebase';
 
 const APP_ID = 'com.studyportal.english2ndpaper';
+const NATIVE_GOOGLE_SERVER_CLIENT_ID =
+  '575752678296-lud1sq3jjgp5t843o8lbf98af10c6omn.apps.googleusercontent.com';
 const CLOUD_META_STORAGE_KEY = 'shaonzx_cloud_sync_meta_v1';
 const MODEL_TEST_STORAGE_KEY = 'shaonzx_model_tests_v1';
 const P2A_KEYS = [
@@ -498,7 +503,11 @@ export async function signInWithGoogleDeveloperOnly(): Promise<void> {
       let signedInUser: User | null = null;
 
       if (Capacitor.isNativePlatform()) {
-        const result = await FirebaseAuthentication.signInWithGoogle();
+        const nativeOptions: SignInWithGoogleOptions & { serverClientId?: string } = {
+          useCredentialManager: false,
+          serverClientId: NATIVE_GOOGLE_SERVER_CLIENT_ID,
+        };
+        const result = await FirebaseAuthentication.signInWithGoogle(nativeOptions);
         const idToken = result.credential?.idToken;
         if (!idToken) {
           throw new Error(
