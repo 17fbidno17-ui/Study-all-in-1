@@ -508,6 +508,31 @@ export async function restoreProgressFromCloud(
 
 const SIGN_IN_TIMEOUT_MS = 60_000;
 
+// Try the older sign-in first (it reports errors instead of hanging), then the newer one, and keep both error messages
+async function nativeGoogleSignIn() {
+  const failures: string[] = [];
+  for (const useCredentialManager of [false, true]) {
+    const options: SignInWithGoogleOptions & { serverClientId?: string } = {
+      useCredentialManager,
+      serverClientId: NATIVE_GOOGLE_SERVER_CLIENT_ID,
+    };
+    const name = useCredentialManager ? 'New method' : 'Old method';
+    try {
+      return await withTimeout(
+        FirebaseAuthentication.signInWithGoogle(options),
+        SIGN_IN_TIMEOUT_MS,
+        'timed out'
+      );
+    } catch (error) {
+      const message = formatExactErrorMessage(error);
+      failures.push(`${name}: ${message}`);
+      // Do not open a second picker after a cancel or while the first may still be open
+      if (/cancel|12501|timed out/i.test(message)) break;
+    }
+  }
+  throw new Error(`Google sign-in failed. ${failures.join(' | ')}`);
+}
+
 export async function signInWithGoogleDeveloperOnly(): Promise<void> {
   if (explicitSignInInProgress) return;
   explicitSignInInProgress = true;
@@ -518,15 +543,7 @@ export async function signInWithGoogleDeveloperOnly(): Promise<void> {
   let signedInUser: User | null = null;
   try {
     if (Capacitor.isNativePlatform()) {
-      const nativeOptions: SignInWithGoogleOptions & { serverClientId?: string } = {
-        useCredentialManager: true,
-        serverClientId: NATIVE_GOOGLE_SERVER_CLIENT_ID,
-      };
-      const result = await withTimeout(
-        FirebaseAuthentication.signInWithGoogle(nativeOptions),
-        SIGN_IN_TIMEOUT_MS,
-        'Step 1 failed: Google account picker did not respond.'
-      );
+      const result = await nativeGoogleSignIn();
       const idToken = result.credential?.idToken;
       if (!idToken) {
         throw new Error('Step 1 failed: Google did not return an ID token.');

@@ -70,6 +70,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ cloudState, onClose }) => 
         <button type="button" className="py-2 text-sm text-slate-500" onClick={onClose}>
           Back
         </button>
+        <p className="text-center text-xs text-slate-400">Login version 4</p>
       </form>
     </div>,
     document.body
