@@ -26,7 +26,7 @@ function normalizeAuthDomain(rawAuthDomain: string, projectId: string): string {
 const RAW_PROJECT_ID = 'study-all-in-one';
 
 export const firebaseConfig = {
-  apiKey: 'AIzaSyAJXDAGB7XecEIlj61yuYOywV0M4T6xbNo',
+  apiKey: 'AIzaSyCivxtmrVBNGP9PBaJGlcsOwGxk0peLWaY',
   authDomain: normalizeAuthDomain('https://firebaseapp.com', RAW_PROJECT_ID),
   projectId: RAW_PROJECT_ID,
   storageBucket: 'study-all-in-one.firebasestorage.app',

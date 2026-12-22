@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
   BookOpen,
   CheckCircle2,
   Cloud,
@@ -310,8 +311,12 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
         )}
 
         {cloudState.error && (
-          <div className="mt-3 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-            {cloudState.error}
+          <div
+            role="alert"
+            className="mt-3 flex items-start gap-2.5 rounded-xl border border-rose-300/80 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span className="min-w-0 break-words leading-relaxed">{cloudState.error}</span>
           </div>
         )}
       </div>

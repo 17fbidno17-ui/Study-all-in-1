@@ -1,12 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
-  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithCredential,
   signInWithPopup,
-  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -272,22 +270,28 @@ function isPermissionDeniedError(error: unknown): boolean {
   return msg.includes('permission') || msg.includes('insufficient');
 }
 
-function formatReadableAuthError(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
-  const lower = raw.toLowerCase();
-  if (lower.includes('popup-closed-by-user') || lower.includes('canceled') || lower.includes('cancelled')) {
-    return 'Google sign-in was cancelled.';
+function formatExactErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    const code =
+      'code' in error && (error as { code?: unknown }).code
+        ? String((error as { code?: unknown }).code).trim()
+        : '';
+    const msg = error.message?.trim() || String(error);
+    if (code && !msg.includes(code)) {
+      return `[${code}] ${msg}`;
+    }
+    return msg;
   }
-  if (lower.includes('unauthorized-domain')) {
-    return 'This web domain is not yet authorized in Firebase Auth settings.';
+  if (typeof error === 'object' && error !== null) {
+    const obj = error as { code?: unknown; message?: unknown; errorMessage?: unknown };
+    const code = obj.code ? `[${String(obj.code)}] ` : '';
+    const msg =
+      (typeof obj.message === 'string' && obj.message.trim()) ||
+      (typeof obj.errorMessage === 'string' && obj.errorMessage.trim()) ||
+      JSON.stringify(error);
+    return `${code}${msg}`.trim();
   }
-  if (lower.includes('network')) {
-    return 'Network unavailable. You can keep studying offline and sign in when online.';
-  }
-  if (lower.includes('developer_error') || lower.includes('10:')) {
-    return 'Android Google Sign-In SHA-1 fingerprint does not match Firebase OAuth settings.';
-  }
-  return raw.replace(/^Firebase:\s*/i, '').trim() || 'Sign-in failed. Please try again.';
+  return String(error || 'Sign-in failed. Please try again.');
 }
 
 export async function syncLocalProgressToCloud(force = false): Promise<boolean> {
@@ -478,54 +482,59 @@ export async function restoreProgressFromCloud(
   }
 }
 
+const SIGN_IN_TIMEOUT_MS = 15_000;
+
 export async function signInWithGoogleDeveloperOnly(): Promise<void> {
+  if (explicitSignInInProgress) return;
   explicitSignInInProgress = true;
   syncState.busy = true;
   syncState.error = null;
   emitState();
 
-  try {
-    let signedInUser: User | null = null;
+  let timeoutId: number | null = null;
 
-    if (Capacitor.isNativePlatform()) {
-      const nativeResult = await FirebaseAuthentication.signInWithGoogle();
-      const idToken = nativeResult.credential?.idToken;
-      const accessToken = nativeResult.credential?.accessToken;
-      if (!idToken && !accessToken) {
-        throw new Error('Google sign-in did not return a valid credential token.');
-      }
-      const credential = GoogleAuthProvider.credential(idToken ?? null, accessToken ?? null);
-      const userCred = await signInWithCredential(auth, credential);
-      signedInUser = userCred.user;
-    } else {
-      try {
+  try {
+    const runSignInFlow = async (): Promise<void> => {
+      let signedInUser: User | null = null;
+
+      if (Capacitor.isNativePlatform()) {
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        const idToken = result.credential?.idToken;
+        if (!idToken) {
+          throw new Error(
+            'Native Google Sign-In completed without an idToken (result.credential?.idToken missing).'
+          );
+        }
+        const credential = GoogleAuthProvider.credential(idToken);
+        const userCred = await signInWithCredential(auth, credential);
+        signedInUser = userCred.user;
+      } else {
         const userCred = await signInWithPopup(auth, googleProvider);
         signedInUser = userCred.user;
-      } catch (popupErr) {
-        const code =
-          typeof popupErr === 'object' && popupErr !== null && 'code' in popupErr
-            ? String((popupErr as { code?: unknown }).code)
-            : '';
-        if (
-          code === 'auth/popup-blocked' ||
-          code === 'auth/operation-not-supported-in-this-environment'
-        ) {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        }
-        throw popupErr;
       }
-    }
 
-    if (signedInUser) {
-      syncState.user = signedInUser;
-      emitState();
-      await restoreProgressFromCloud(signedInUser, { isExplicitSignIn: true });
-    }
+      if (signedInUser) {
+        syncState.user = signedInUser;
+        emitState();
+        await restoreProgressFromCloud(signedInUser, { isExplicitSignIn: true });
+      }
+    };
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = window.setTimeout(() => {
+        reject(new Error('Google Sign-In timed out after 15 seconds. Please try again.'));
+      }, SIGN_IN_TIMEOUT_MS);
+    });
+
+    await Promise.race([runSignInFlow(), timeoutPromise]);
   } catch (error) {
-    syncState.error = formatReadableAuthError(error);
+    syncState.error = formatExactErrorMessage(error);
     emitState();
   } finally {
+    if (timeoutId !== null && typeof window !== 'undefined') {
+      window.clearTimeout(timeoutId);
+      timeoutId = null;
+    }
     explicitSignInInProgress = false;
     syncState.busy = false;
     emitState();
@@ -554,7 +563,7 @@ export async function signOutDeveloperOnly(): Promise<void> {
     syncState.lastRestoredAt = null;
     syncState.restoredKeyCount = 0;
   } catch (error) {
-    syncState.error = formatReadableAuthError(error);
+    syncState.error = formatExactErrorMessage(error);
   } finally {
     syncState.busy = false;
     emitState();
@@ -610,16 +619,6 @@ export function initCloudSync(): void {
 
   installStorageMutationHook();
   void validateFirestoreConnection();
-
-  void getRedirectResult(auth)
-    .then((result) => {
-      if (result?.user) {
-        void restoreProgressFromCloud(result.user, { isExplicitSignIn: true });
-      }
-    })
-    .catch(() => {
-      // Ignore silent redirect check failures on offline/standard loads
-    });
 
   const existingMeta = readCloudMeta();
   if (existingMeta) {
