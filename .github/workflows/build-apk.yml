@@ -72,9 +72,9 @@ jobs:
               f.write(manifest)
 
           # Copy Firebase google-services.json and configure Google Services Gradle plugin
-          if os.path.exists("public/assets/aistudio/google-services__1__b4a882cc.json"):
+          if os.path.exists("google-services.json"):
               shutil.copyfile(
-                  "public/assets/aistudio/google-services__1__b4a882cc.json",
+                  "google-services.json",
                   "android/app/google-services.json",
               )
 
@@ -84,8 +84,8 @@ jobs:
                   root_gradle = f.read()
               if "com.google.gms:google-services" not in root_gradle:
                   root_gradle = re.sub(
-                      r"(classpath\s+['\"]com\.android\.tools\.build:gradle:[^'\"]+['\"])",
-                      r"\1\n        classpath 'com.google.gms:google-services:4.4.2'",
+                    r"(classpath\s+[\"\x27]com\.android\.tools\.build:gradle:[^\"\x27]+[\"\x27])",
+                      r"\1\n        classpath \"com.google.gms:google-services:4.4.2\"",
                       root_gradle,
                       count=1,
                   )
@@ -104,7 +104,7 @@ jobs:
                   1,
               )
           if "com.google.gms.google-services" not in gradle:
-              gradle = gradle + "\napply plugin: 'com.google.gms.google-services'\n"
+             gradle = gradle + "\napply plugin: \"com.google.gms.google-services\"\n"
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(gradle)
           '
@@ -116,10 +116,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
           cd ..
-          keytool -genkeypair -v -keystore release.keystore -alias studyportal \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass studyportal123 -keypass studyportal123 \
-            -dname "CN=StudyAllIn1,O=StudyAllIn1,C=BD"
+         
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -f -p 4 \
             android/app/build/outputs/apk/release/app-release-unsigned.apk \
