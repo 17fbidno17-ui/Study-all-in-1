@@ -60,6 +60,7 @@ interface EnglishSectionProps {
   isDarkActive?: boolean;
   onToggleTheme?: () => void;
 }
+import { AdjectiveCoreRules } from './AdjectiveCoreRules';
 
 export const EnglishSection: React.FC<EnglishSectionProps> = ({
   part,
@@ -73,6 +74,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
   isDarkActive,
   onToggleTheme,
 }) => {
+  const [adjective, setAdjective] = React.useState<'folder' | 'rules' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const totalQuestions = ENGLISH_GRAMMAR_MODULES.reduce(
@@ -412,6 +414,33 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
             </div>
           </div>
         </div>
+      ) : part === 'grammar' && adjective ? (
+        <div>
+          <ExplorerBreadcrumb
+            segments={[
+              { label: 'English Grammar', onClick: () => setAdjective(null) },
+              ...(adjective === 'rules'
+                ? [{ label: 'Adjective', onClick: () => setAdjective('folder') }, { label: 'Core Rules' }]
+                : [{ label: 'Adjective' }]),
+            ]}
+            onBack={() => setAdjective(adjective === 'rules' ? 'folder' : null)}
+          />
+          {adjective === 'rules' ? (
+            <AdjectiveCoreRules />
+          ) : (
+            <ExplorerList>
+              <ExplorerRow
+                index={1}
+                kind="folder"
+                icon={<Folder className="h-4 w-4" />}
+                title="Core Rules"
+                subtitle="Types, rules & examples"
+                rightLabel="13 rules"
+                onClick={() => setAdjective('rules')}
+              />
+            </ExplorerList>
+          )}
+        </div>
       ) : selectedTopicMeta ? (
         /* Level 3: Inside a specific Grammar Topic (only that topic's items in list order) */
         (() => {
@@ -585,6 +614,15 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
             </div>
           ) : (
             <ExplorerList>
+            <ExplorerRow
+              index={1}
+              kind="folder"
+              icon={<Folder className="h-4 w-4" />}
+              title="Adjective"
+              subtitle="Core Rules"
+              rightLabel="13 rules"
+              onClick={() => setAdjective('folder')}
+            />
               {filteredModules.map((mod: QuizModuleMeta, idx: number) => {
                 const st = statsByQuiz[mod.id];
                 const coreCount = getTopicConceptSummary(mod.id).totalConcepts;
@@ -593,7 +631,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                 return (
                   <ExplorerRow
                     key={mod.id}
-                    index={idx + 1}
+                    index={idx + 2}
                     kind="folder"
                     icon={<Folder className="h-4 w-4" />}
                     title={mod.title}
